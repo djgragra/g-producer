@@ -1,0 +1,97 @@
+{
+  "name": "g-producer",
+  "version": "26.12.1",
+  "description": "Assembles audio elements (opening, bed, voice, jingle) into one WAV file with overlap, for radio.",
+  "license": "MIT",
+  "author": "Graziano Melzi <hello@onairgarage.com> (https://onairgarage.com)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "g-producer": "bin/g-producer.js"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node src/cli/bin.ts",
+    "try:zenon": "node scripts/try-zenon.mjs",
+    "build:sea": "node scripts/build-sea.mjs",
+    "smoke:sea": "node scripts/smoke-sea.mjs",
+    "build:desktop": "node scripts/build-desktop.mjs",
+    "desktop": "node scripts/build-desktop.mjs && electron build/desktop/main.cjs",
+    "dist": "node scripts/build-desktop.mjs && electron-builder"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6",
+    "typescript": "~5.9.3"
+  },
+  "main": "build/desktop/main.cjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/djgragra/g-producer.git"
+  },
+  "build": {
+    "appId": "com.onairgarage.gproducer",
+    "productName": "G-Producer",
+    "publish": null,
+    "afterPack": "scripts/sign-adhoc.cjs",
+    "files": [
+      "build/desktop/**/*",
+      "web/**/*",
+      "!web/**/*.d.ts",
+      "assets/icon.png",
+      "assets/icon.svg",
+      "CHANGELOG.md",
+      "LICENSE",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icon.png",
+      "category": "public.app-category.music"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icon.png",
+      "category": "AudioVideo"
+    },
+    "nsis": {
+      "artifactName": "G-Producer-Setup-${version}.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "shortcutName": "G-Producer"
+    },
+    "dmg": {
+      "artifactName": "G-Producer-${version}-${arch}.dmg"
+    },
+    "appImage": {
+      "artifactName": "G-Producer-${version}.AppImage"
+    }
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.3",
+    "tedious": "^20.6.0"
+  }
+}

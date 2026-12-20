@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9a7a30"/><stop offset="0.72" stop-color="#9a7a30"/><stop offset="1" stop-color="#9a7a30" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="#1c1f25"/>
+  <rect x="24" y="24" width="976" height="976" rx="204" fill="none" stroke="#343944" stroke-width="6"/>
+  <!-- three lanes like the timeline: opening + bed, voice, closing -->
+  <rect x="140" y="310" width="246" height="104" rx="22" fill="#4aa3ff"/>
+  <rect x="386" y="310" width="400" height="104" rx="22" fill="url(#fade)"/>
+  <rect x="386" y="460" width="350" height="104" rx="22" fill="#43c280"/>
+  <rect x="736" y="610" width="148" height="104" rx="22" fill="#b78cf0"/>
+  <!-- the overlap: the bed goes on under the voice and fades out as it ends -->
+  <rect x="386" y="310" width="8" height="404" rx="4" fill="#e8eaee" opacity="0.55"/>
+  <rect x="736" y="310" width="8" height="404" rx="4" fill="#e8eaee" opacity="0.55"/>
+</svg>

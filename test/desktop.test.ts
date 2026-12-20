@@ -1,0 +1,129 @@
+// The desktop shell in a real Electron window (Playwright drives it). Skipped where Electron or Playwright is missing, or on
+// Linux without a display (run it with `xvfb-run -a`).
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { createRequire } from 'node:module';
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { makeFixture } from './e2e-helpers.ts';
+
+const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const require = createRequire(import.meta.url);
+
+let electronPath = '';
+let playwright: any = null;
+try {
+  electronPath = require('electron') as string;
+  playwright = require('playwright');
+} catch {
+  /* not installed */
+}
+const skip = !electronPath || !existsSync(electronPath) || !playwright?._electron || (process.platform === 'linux' && !process.env.DISPLAY);
+
+let app: any;
+let page: any;
+let userData = '';
+
+before(async () => {
+  if (skip) return;
+  await build({
+    entryPoints: [join(root, 'desktop/main.ts')],
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    target: 'node22',
+    outfile: join(root, 'build/desktop/main.cjs'),
+    external: ['electron'],
+    define: { 'import.meta.url': '__importMetaUrl' },
+    banner: { js: "const __importMetaUrl = require('node:url').pathToFileURL(__filename).href;" },
+    logLevel: 'error',
+  });
+  require('node:fs').copyFileSync(join(root, 'desktop/preload.cjs'), join(root, 'build/desktop/preload.cjs'));
+  const fx = makeFixture();
+  userData = mkdtempSync(join(tmpdir(), 'g-producer-desktop-ud-'));
+  app = await playwright._electron.launch({
+    executablePath: electronPath,
+    args: [...(process.platform === 'linux' ? ['--no-sandbox'] : []), root],
+    env: { ...process.env, G_PRODUCER_USER_DATA: userData, G_PRODUCER_CONFIG: fx.config },
+  });
+  page = await app.firstWindow();
+  await page.waitForSelector('#recipe-list button', { timeout: 30000 });
+});
+
+after(async () => {
+  await app?.close().catch(() => undefined);
+});
+
+test('desktop: a real window with the same interface, the bridge, and the tabs of the desktop app', { skip }, async () => {
+  assert.equal(await page.evaluate(() => (window as any).gp?.desktop), true);
+  assert.equal(await page.title(), 'G-Producer');
+  await page.click('#settings-btn');
+  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Updates', 'Backup', 'Help & About']);
+  assert.equal(await page.locator('#desktop-box input[type="checkbox"]').count(), 3);
+  assert.equal(await page.isChecked('#set-closeToTray'), true, 'closing hides the window in the tray by default');
+  assert.equal(await page.isChecked('#set-startAtLogin'), false, 'nothing starts at login until it is switched on');
+  await page.click('#tab-updates');
+  assert.equal(await page.isChecked('#set-checkUpdates'), true);
+  await page.click('#tab-help');
+  assert.match(await page.textContent('#help-body'), /Electron \d+/);
+  assert.equal(await page.isVisible('#help-logs'), true);
+  await page.click('#settings-close');
+});
+
+test('desktop: the bridge opens only the pages it allows, and gives the real paths of the system dialogs', { skip }, async () => {
+  assert.equal(await page.evaluate(() => (window as any).gp.openExternal('https://example.com/')), false);
+  assert.equal(await page.evaluate(() => (window as any).gp.openExternal('file:///etc/passwd')), false);
+  await app.evaluate(({ dialog }: any) => {
+    dialog.showOpenDialog = async (...args: any[]) => ({ canceled: false, filePaths: args.length ? ['/audio/one.wav', '/audio/two.wav'] : [] });
+  });
+  assert.deepEqual(await page.evaluate(() => (window as any).gp.pickFiles({})), ['/audio/one.wav', '/audio/two.wav']);
+  assert.equal(await page.evaluate(() => (window as any).gp.pickFile({})), '/audio/one.wav');
+  assert.equal(await page.evaluate(() => (window as any).gp.pickFolder({})), '/audio/one.wav', 'a folder comes from the system dialog too');
+});
+
+test('desktop: the page asks for files through the system dialog when it is in the app', { skip }, async () => {
+  await app.evaluate(({ dialog }: any) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: ['/audio/picked.wav'] });
+  });
+  await page.click('#recipe-list button >> nth=0');
+  await page.locator('#element-list button:has-text("Browse")').first().click();
+  await page.waitForFunction(() => (document.querySelector('#element-list input[id^="file-"]') as HTMLInputElement | null)?.value === '/audio/picked.wav');
+  assert.equal(await page.isVisible('#browser[open]'), false, 'the in-page browser is not used in the app');
+});
+
+test('desktop: closing the window keeps the program running in the tray, and a second start brings the window back', { skip }, async () => {
+  const hidden = await app.evaluate(async ({ BrowserWindow }: any) => {
+    const w = BrowserWindow.getAllWindows()[0];
+    w.close();
+    await new Promise((r) => setTimeout(r, 400));
+    return !w.isDestroyed() && !w.isVisible();
+  });
+  assert.equal(hidden, true, 'hidden, not closed: the automatic start keeps working');
+  const shown = await app.evaluate(async ({ app: electronApp, BrowserWindow }: any) => {
+    electronApp.emit('second-instance');
+    await new Promise((r) => setTimeout(r, 400));
+    return BrowserWindow.getAllWindows().some((w: any) => w.isVisible());
+  });
+  assert.equal(shown, true);
+});
+
+test('desktop: settings are kept in the shell\'s own file, the log says what started, support info has no names', { skip }, async () => {
+  await page.click('#settings-btn');
+  await page.check('#set-keepAwake');
+  await page.uncheck('#set-closeToTray');
+  await page.click('#settings-close');
+  await page.waitForFunction(() => true);
+  await new Promise((r) => setTimeout(r, 800));
+  const saved = JSON.parse(readFileSync(join(userData, 'desktop.json'), 'utf8'));
+  assert.equal(saved.keepAwake, true);
+  assert.equal(saved.closeToTray, false);
+  assert.equal(saved.startAtLogin, false);
+  const logs = readdirSync(join(userData, 'logs'));
+  assert.ok(logs.some((n) => /^g-producer_\d{2}-\d{2}-\d{4}\.log$/.test(n)), 'one log file per day');
+  assert.match(readFileSync(join(userData, 'logs', logs[0] as string), 'utf8'), /G-Producer 26\.\d+\.\d+ starting/);
+  const info = await page.evaluate(() => (window as any).gp.supportInfo());
+  assert.match(info, /^G-Producer \d+\.\d+\.\d+\nElectron /);
+  assert.ok(!info.includes(userData));
+});

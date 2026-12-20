@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>G-Producer</title>
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/assets/icon.png" alt="" width="36" height="36">
+      <div>
+        <h1 data-i18n="app.name">G-Producer</h1>
+        <p class="tagline" data-i18n="app.tagline"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="settings-btn" data-i18n="top.settings"></button>
+    </div>
+  </header>
+
+  <p id="banner" class="banner" role="alert" hidden></p>
+  <div id="update-banner" class="banner info" role="status" hidden></div>
+
+  <main class="layout">
+    <aside class="sidebar" aria-labelledby="recipes-h">
+      <button type="button" id="dash-btn" class="wide" aria-pressed="false" data-i18n="dash.title"></button>
+      <button type="button" id="wizard-btn" class="primary wide" data-i18n="nav.new"></button>
+      <h2 id="recipes-h" data-i18n="nav.recipes"></h2>
+      <input type="search" id="search" data-i18n-placeholder="nav.search" data-i18n-label="nav.search">
+      <select id="cat-filter" data-i18n-label="cat.filter" hidden></select>
+      <ul id="recipe-list" class="recipe-list"></ul>
+      <div class="row">
+        <button type="button" id="add-recipe" data-i18n="nav.blank"></button>
+        <button type="button" id="dup-recipe" data-i18n="nav.duplicate"></button>
+        <button type="button" id="del-recipe" data-i18n="nav.remove"></button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <section id="dashboard" class="dashboard" aria-labelledby="dash-h" hidden></section>
+      <p id="empty" class="empty" data-i18n="nav.empty" hidden></p>
+      <div id="editor" hidden>
+        <section class="card" aria-labelledby="det-h">
+          <h2 id="det-h" data-i18n="det.title"></h2>
+          <div class="grid2">
+            <label class="field"><span data-i18n="det.name"></span><input type="text" id="f-name"></label>
+            <label class="field"><span data-i18n="det.id"></span><input type="text" id="f-id" spellcheck="false"></label>
+            <label class="field"><span data-i18n="det.outputId"></span><input type="text" id="f-outputId" spellcheck="false"></label>
+            <div class="field expect-field"><label for="f-expect" data-i18n="exp.label"></label>
+              <div class="row nowrap"><select id="f-expect"></select><input type="number" id="f-expect-n" min="1" max="999" step="1" hidden aria-label="1"></div>
+              <small id="expect-status" aria-live="polite"></small></div>
+            <div class="field"><label for="f-category" data-i18n="det.category"></label>
+              <input type="text" id="f-category" list="cat-list" maxlength="60" autocomplete="off"><datalist id="cat-list"></datalist>
+              <small data-i18n="det.categoryHint"></small></div>
+            <div class="field"><label for="f-outputPath" data-i18n="det.outputPath"></label>
+              <div class="row nowrap"><input type="text" id="f-outputPath" spellcheck="false"><button type="button" id="f-outputBrowse" data-i18n="el.browse"></button></div>
+              <small data-i18n="det.outputHint"></small></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="tl-h">
+          <h2 id="tl-h" data-i18n="tl.title"></h2>
+          <div id="timeline" class="timeline" aria-live="polite"></div>
+        </section>
+
+        <section class="card" aria-labelledby="el-h">
+          <div class="card-head"><h2 id="el-h" data-i18n="el.title"></h2><div class="row"><button type="button" id="add-free" data-i18n="el.addFree"></button><button type="button" id="add-element" data-i18n="el.add"></button></div></div>
+          <div id="element-list" class="element-list"></div>
+        </section>
+
+        <section class="card" id="trigger-card" aria-labelledby="trig-h">
+          <h2 id="trig-h" data-i18n="trig.title"></h2>
+          <div id="trigger-box" class="trigger-box"></div>
+          <div id="trigger-status" class="trigger-status" aria-live="polite"></div>
+        </section>
+
+        <details class="card" id="options">
+          <summary data-i18n="opt.title"></summary>
+          <div class="grid2" id="options-grid"></div>
+        </details>
+
+        <section class="card" aria-labelledby="run-h">
+          <h2 id="run-h" data-i18n="run.title"></h2>
+          <div id="slots" class="slots"></div>
+          <label class="field"><span data-i18n="run.outDir"></span><input type="text" id="f-outDir" spellcheck="false"></label>
+          <p class="note" data-i18n="run.testHint"></p>
+          <div id="result" class="result" aria-live="polite"></div>
+        </section>
+        <div class="actionbar" role="toolbar">
+          <p class="note" id="unsaved-note" hidden data-i18n="run.unsaved"></p>
+          <div class="row actions">
+            <button type="button" id="btn-test" data-i18n="run.test"></button>
+            <button type="button" id="btn-generate" class="primary" data-i18n="run.generate"></button>
+            <button type="button" id="btn-copy" data-i18n="run.copy"></button>
+            <button type="button" id="btn-save" data-i18n="run.save"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="wizard" aria-labelledby="wiz-h">
+    <div class="wiz-head"><h2 id="wiz-h" data-i18n="wiz.title"></h2><span id="wiz-count" class="note"></span></div>
+    <ol id="wiz-steps" class="wiz-steps"></ol>
+    <div id="wiz-body" class="wiz-body"></div>
+    <p id="wiz-error" class="bad" role="alert" hidden></p>
+    <div class="row end">
+      <button type="button" id="wiz-cancel" data-i18n="wiz.cancel"></button>
+      <button type="button" id="wiz-back" data-i18n="wiz.back" hidden></button>
+      <button type="button" id="wiz-next" class="primary" data-i18n="wiz.next"></button>
+      <button type="button" id="wiz-create" class="primary" data-i18n="wiz.create" hidden></button>
+    </div>
+  </dialog>
+
+  <dialog id="browser" aria-labelledby="browser-h">
+    <h2 id="browser-h" data-i18n="dlg.browse"></h2>
+    <p id="browser-path" class="path"></p>
+    <div class="row"><button type="button" id="browser-up" data-i18n="dlg.up"></button><button type="button" id="browser-home" data-i18n="dlg.home"></button></div>
+    <ul id="browser-list" class="browser-list"></ul>
+    <div class="row nowrap" id="browser-name-row" hidden><label for="browser-name" data-i18n="dlg.fileName"></label><input type="text" id="browser-name" spellcheck="false"></div>
+    <div class="row end">
+      <span id="browser-count" class="note" hidden></span>
+      <button type="button" id="browser-all" data-i18n="dlg.selectAll" hidden></button>
+      <button type="button" id="browser-ok" class="primary" data-i18n="dlg.addSelected" hidden></button>
+      <button type="button" id="browser-cancel" data-i18n="dlg.cancel"></button>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-h">
+    <h2 id="settings-h" data-i18n="set.title"></h2>
+    <div class="tabs" role="tablist" id="settings-tabs">
+      <button type="button" role="tab" id="tab-general" aria-controls="pane-general" data-i18n="set.general"></button>
+      <button type="button" role="tab" id="tab-updates" aria-controls="pane-updates" data-i18n="set.updates" hidden></button>
+      <button type="button" role="tab" id="tab-backup" aria-controls="pane-backup" data-i18n="set.backup"></button>
+      <button type="button" role="tab" id="tab-help" aria-controls="pane-help" data-i18n="help.title"></button>
+    </div>
+    <section id="pane-general" role="tabpanel" aria-labelledby="tab-general" class="pane">
+      <div class="grid2">
+        <label class="field"><span data-i18n="top.language"></span>
+          <select id="lang"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option></select>
+        </label>
+        <label class="field"><span data-i18n="top.theme"></span>
+          <select id="theme"><option value="dark" data-i18n="theme.dark"></option><option value="light" data-i18n="theme.light"></option><option value="system" data-i18n="theme.system"></option></select>
+        </label>
+      </div>
+      <div id="categories-box"></div>
+      <div id="alerts-box"></div>
+      <div id="ffmpeg-box"></div>
+      <div id="zenon-box"></div>
+      <div id="desktop-box"></div>
+    </section>
+    <section id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" class="pane" hidden>
+      <div id="update-box"></div>
+    </section>
+    <section id="pane-backup" role="tabpanel" aria-labelledby="tab-backup" class="pane" hidden>
+      <div id="backup-box"></div>
+    </section>
+    <section id="pane-help" role="tabpanel" aria-labelledby="tab-help" class="pane" hidden>
+      <div id="help-body"></div>
+      <aside class="tip-box" aria-label="Tip jar">
+        <a class="tip-jar" id="tip-jar-link" href="https://onairgarage.com/support/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/tip-jar-sm.webp" width="80" height="59" alt=""></a>
+        <div class="tip-body">
+          <p id="tip-text" data-i18n="tip.text"></p>
+          <a class="tip-btn" id="tip-btn" href="https://onairgarage.com/support/" target="_blank" rel="noopener" data-i18n="tip.btn"></a>
+        </div>
+      </aside>
+      <div class="row"><button type="button" id="help-copy" data-i18n="help.copySupport"></button><button type="button" id="help-logs" data-i18n="help.openLogs" hidden></button></div>
+    </section>
+    <div class="row end"><button type="button" id="settings-close" data-i18n="dlg.close"></button></div>
+  </dialog>
+
+  <dialog id="whatsnew" aria-labelledby="whatsnew-title">
+    <h2 id="whatsnew-title"></h2>
+    <ul id="whatsnew-list"></ul>
+    <div class="row end"><button type="button" id="whatsnew-close" class="primary" data-i18n="dlg.close"></button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

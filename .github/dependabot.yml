@@ -1,0 +1,13 @@
+# Dependabot runs also cost Actions minutes while the repository is private: once a month, and few open pull requests.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    open-pull-requests-limit: 2
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    open-pull-requests-limit: 2
+    schedule:
+      interval: monthly

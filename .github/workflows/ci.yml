@@ -1,0 +1,93 @@
+# Pull requests: Linux only (cheap). The full matrix (Windows, macOS, packaging, container) runs only by hand
+# (workflow_dispatch), see the OnAir Garage rule "CI costs while the repository is private".
+name: CI
+on:
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'state/**']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node bin/g-producer.js doctor
+
+  # --- by hand only from here down -------------------------------------------------------------------------------
+  full:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - name: Install ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node bin/g-producer.js doctor
+
+  package:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, exe: g-producer }
+          - { os: macos-latest, exe: g-producer }
+          - { os: macos-15-intel, exe: g-producer }
+          - { os: windows-latest, exe: g-producer.exe }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:sea
+      - name: The single-file program starts and serves its web interface
+        shell: bash
+        run: node scripts/smoke-sea.mjs "build/${{ matrix.exe }}"
+
+  container:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image and check it runs headless
+        run: |
+          docker build -t g-producer .
+          docker run --rm g-producer doctor

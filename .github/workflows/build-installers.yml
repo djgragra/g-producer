@@ -1,0 +1,193 @@
+# Builds the single-file program for each system, the three manuals, and (only when `release_version` is given) publishes
+# the release. Run it by hand on `main`. Without a version it only builds.
+name: Build installers
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Version to release = the version in package.json (YY.M.N, or 0.N.P for a beta). Empty = build only."
+        required: false
+        default: ""
+      platforms:
+        description: "Build only: windows (default, cheapest) or all. A release always builds all four packages."
+        type: choice
+        options: [windows, all]
+        default: windows
+
+# One run at a time per branch; a new start cancels the old one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.decide.outputs.version }}
+      release: ${{ steps.decide.outputs.release }}
+      prerelease: ${{ steps.decide.outputs.prerelease }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Look up the tag and the latest release
+        id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.release_version }}
+        run: |
+          if [ -n "$VERSION" ] && git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then echo "tag_exists=true" >> "$GITHUB_OUTPUT"; else echo "tag_exists=false" >> "$GITHUB_OUTPUT"; fi
+          LATEST=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
+          echo "latest=${LATEST#v}" >> "$GITHUB_OUTPUT"
+      - name: Decide
+        id: decide
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          REF: ${{ github.ref }}
+          TAG_EXISTS: ${{ steps.lookup.outputs.tag_exists }}
+          LATEST_RELEASE: ${{ steps.lookup.outputs.latest }}
+        run: |
+          export PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          node scripts/check-release.mjs
+      - name: Choose the systems to build
+        id: matrix
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          # While an app is being created only the Windows installer is built; a release builds everything.
+          if [ -n "$RELEASE_VERSION" ] || [ "$PLATFORMS" = "all" ]; then
+            echo 'matrix={"include":[{"os":"ubuntu-latest","id":"linux-x64","exe":"g-producer","ext":"tar.gz"},{"os":"macos-latest","id":"macos-arm64","exe":"g-producer","ext":"tar.gz"},{"os":"macos-15-intel","id":"macos-x64","exe":"g-producer","ext":"tar.gz"},{"os":"windows-latest","id":"win-x64","exe":"g-producer.exe","ext":"zip"}]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"include":[{"os":"windows-latest","id":"win-x64","exe":"g-producer.exe","ext":"zip"}]}' >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  build:
+    needs: [check, test]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build:sea
+      - name: The program starts and serves its web interface
+        shell: bash
+        run: node scripts/smoke-sea.mjs "build/${{ matrix.exe }}"
+      - name: Package
+        shell: bash
+        run: |
+          NAME="G-Producer-${{ needs.check.outputs.version }}-${{ matrix.id }}"
+          mkdir -p "pkg/$NAME"
+          cp "build/${{ matrix.exe }}" LICENSE README.md CHANGELOG.md "pkg/$NAME/"
+          cd pkg
+          if [ "${{ matrix.ext }}" = "zip" ]; then 7z a -tzip "$NAME.zip" "$NAME" > /dev/null; else tar -czf "$NAME.tar.gz" "$NAME"; fi
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.id }}
+          path: |
+            pkg/*.zip
+            pkg/*.tar.gz
+          if-no-files-found: error
+          retention-days: 2
+
+  manuals:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the three PDFs
+        run: |
+          mkdir -p manuals
+          python3 docs/manual/build.py "${{ needs.check.outputs.version }}" "$PWD/manuals"
+          ls -la manuals
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manuals
+          path: manuals/*.pdf
+          if-no-files-found: error
+          retention-days: 2
+
+  release:
+    needs: [check, build, manuals]
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Checksums and notes
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          cd files
+          ls -la
+          test "$(ls *.zip *.tar.gz | wc -l)" = "4"
+          test "$(ls *.pdf | wc -l)" = "3"
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd ..
+          awk -v v="$VERSION" '/^## /{p=0} index($0, "## " v " ")==1{p=1} p' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
+        run: |
+          FLAGS=""
+          if [ "$PRERELEASE" = "true" ]; then FLAGS="--prerelease"; fi
+          gh release create "v$VERSION" files/* --target "$GITHUB_SHA" --title "G-Producer $VERSION" --notes-file notes.md $FLAGS
+
+  # Keeps at most the artifacts of the 3 newest runs (on top of the 2-day retention), whatever happened above.
+  prune:
+    needs: [check, build, manuals, release]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete artifacts of older runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | [.workflow_run.id, .id] | @tsv' > all.tsv
+          KEEP=$(cut -f1 all.tsv | awk '!s[$0]++' | sort -rn | head -3)
+          while read -r run id; do
+            echo "$KEEP" | grep -qx "$run" || gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" > /dev/null
+          done < all.tsv
