@@ -43,7 +43,7 @@ jobs:
           VERSION: ${{ inputs.release_version }}
         run: |
           if [ -n "$VERSION" ] && git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then echo "tag_exists=true" >> "$GITHUB_OUTPUT"; else echo "tag_exists=false" >> "$GITHUB_OUTPUT"; fi
-          LATEST=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
+          LATEST=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null) || LATEST=""  # no release yet: gh prints the 404 body, so keep nothing
           echo "latest=${LATEST#v}" >> "$GITHUB_OUTPUT"
       - name: Decide
         id: decide
