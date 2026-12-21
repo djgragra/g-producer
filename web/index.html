@@ -133,6 +133,7 @@
     <h2 id="settings-h" data-i18n="set.title"></h2>
     <div class="tabs" role="tablist" id="settings-tabs">
       <button type="button" role="tab" id="tab-general" aria-controls="pane-general" data-i18n="set.general"></button>
+      <button type="button" role="tab" id="tab-alerts" aria-controls="pane-alerts" data-i18n="al.title"></button>
       <button type="button" role="tab" id="tab-updates" aria-controls="pane-updates" data-i18n="set.updates" hidden></button>
       <button type="button" role="tab" id="tab-backup" aria-controls="pane-backup" data-i18n="set.backup"></button>
       <button type="button" role="tab" id="tab-help" aria-controls="pane-help" data-i18n="help.title"></button>
@@ -147,10 +148,12 @@
         </label>
       </div>
       <div id="categories-box"></div>
-      <div id="alerts-box"></div>
       <div id="ffmpeg-box"></div>
       <div id="zenon-box"></div>
       <div id="desktop-box"></div>
+    </section>
+    <section id="pane-alerts" role="tabpanel" aria-labelledby="tab-alerts" class="pane" hidden>
+      <div id="alerts-box"></div>
     </section>
     <section id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" class="pane" hidden>
       <div id="update-box"></div>
@@ -167,7 +170,7 @@
           <a class="tip-btn" id="tip-btn" href="https://onairgarage.com/support/" target="_blank" rel="noopener" data-i18n="tip.btn"></a>
         </div>
       </aside>
-      <div class="row"><button type="button" id="help-copy" data-i18n="help.copySupport"></button><button type="button" id="help-logs" data-i18n="help.openLogs" hidden></button></div>
+      <div class="row"><button type="button" id="help-copy" data-i18n="help.copySupport"></button><button type="button" id="help-check" data-i18n="help.checkUpdates" hidden></button><button type="button" id="help-logs" data-i18n="help.openLogs" hidden></button></div>
     </section>
     <div class="row end"><button type="button" id="settings-close" data-i18n="dlg.close"></button></div>
   </dialog>

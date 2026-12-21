@@ -365,6 +365,8 @@
  "bk.tooBig": "Ese archivo es demasiado grande para ser una copia.",
  "bk.confirmReplace": "¿Sustituir todos tus shows por los del archivo?",
  "help.openLogs": "Abrir la carpeta de registros",
+ "help.manual": "Manual (PDF)",
+ "help.checkUpdates": "Buscar actualizaciones",
  "help.releases": "Página de versiones",
  "help.signing": "G-Producer no está firmado con un certificado de pago. En Windows, SmartScreen puede avisar en el primer inicio: elige Más información y luego Ejecutar de todas formas. En macOS la app está firmada ad hoc: si se bloquea, abre Ajustes del Sistema, Privacidad y seguridad, y elige Abrir igualmente.",
  "help.signingTitle": "Primer inicio",
