@@ -107,7 +107,10 @@ function createWindow(): BrowserWindow {
       if (!settings.trayNoticeShown) {
         settings.trayNoticeShown = true;
         persist();
-        if (Notification.isSupported()) new Notification({ title: say(lang(), 'notice.title'), body: say(lang(), 'notice.body') }).show();
+        // a dialog, as in the other OnAir Garage apps (their common features, 5.5): a system notice is
+        // often hidden by Windows (focus assist), and this message must be seen once
+        const icon = existsSync(assetPath('icon.png')) ? nativeImage.createFromPath(assetPath('icon.png')).resize({ width: 64, height: 64 }) : undefined;
+        void dialog.showMessageBox({ type: 'info', title: 'G-Producer', message: say(lang(), 'notice.title'), detail: say(lang(), 'notice.body'), buttons: ['OK'], ...(icon ? { icon } : {}) }).catch(() => undefined);
       }
     } else {
       quit();

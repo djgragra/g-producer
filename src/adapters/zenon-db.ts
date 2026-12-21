@@ -96,6 +96,11 @@ export function describeDbError(error: unknown, connection: ZenonDbConnection): 
   } else if (number === 229 || number === 230 || number === 208) {
     reason = 'no-permission';
     hint = 'The account may not read the item table: ask for read access (db_datareader) on the Zenon Media database.';
+  } else if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(typeof e.message === 'string' ? e.message : '')) {
+    // a computer name that this computer cannot turn into an address (a name that works from another PC, or in a share,
+    // may not be known to the name service): the address in numbers always works
+    reason = 'name-not-found';
+    hint = `The name "${connection.server}" is not known to this computer: write the server's numeric address (for example 192.168.x.y) instead of its name.`;
   } else if (code === 'ESOCKET' || code === 'ETIMEOUT' || code === 'EINSTLOOKUP' || code === 'ECONNRESET') {
     reason = 'unreachable';
     hint = `The server ${connection.server}:${connection.port} did not answer: check the address, the port and that this computer can reach it.`;

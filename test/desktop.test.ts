@@ -60,7 +60,7 @@ test('desktop: a real window with the same interface, the bridge, and the tabs o
   assert.equal(await page.evaluate(() => (window as any).gp?.desktop), true);
   assert.equal(await page.title(), 'G-Producer');
   await page.click('#settings-btn');
-  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Updates', 'Backup', 'Help & About']);
+  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Categories', 'Updates', 'Backup', 'Help & About']);
   assert.equal(await page.locator('#desktop-box input[type="checkbox"]').count(), 3);
   assert.equal(await page.isChecked('#set-closeToTray'), true, 'closing hides the window in the tray by default');
   assert.equal(await page.isChecked('#set-startAtLogin'), false, 'nothing starts at login until it is switched on');

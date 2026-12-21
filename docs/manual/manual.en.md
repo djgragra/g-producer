@@ -82,7 +82,7 @@ Start it by double-clicking the program, or with `g-producer serve --config conf
 
 ### Categories
 
-A category is a free text on a show: a kind of production, a station, anything. Type it in the **Category** field of the show (the ones already in use are suggested). The list groups the shows by category, with a coloured dot and a count, and a menu above the list filters on one. In **Settings → General → Categories** each one has a colour (automatic and stable, or the one you choose), **Rename** (a name that already exists merges the two) and **Delete** (it asks where its shows go: another category or none; a show is never deleted). Categories travel with the backup and never change the audio.
+A category is a free text on a show: a kind of production, a station, anything. Type it in the **Category** field of the show (the ones already in use are suggested). The list groups the shows by category, with a coloured dot and a count, and a menu above the list filters on one. In **Settings → Categories** each one has a colour (automatic and stable, or the one you choose), **Rename** (a name that already exists merges the two) and **Delete** (it asks where its shows go: another category or none; a show is never deleted). Categories travel with the backup and never change the audio.
 
 ## Options of a show
 
@@ -188,11 +188,11 @@ CREATE USER [g_producer_read] FOR LOGIN [g_producer_read];
 ALTER ROLE [db_datareader] ADD MEMBER [g_producer_read];
 ```
 
-3. **Set it up in G-Producer.** In **Settings → General → Zenon Media** (it appears once the folder is set) fill in server, port, database (and the instance, only if the server has one), user and password. Press **Test connection**: it says whether it connected or what is wrong. Then switch on **Read the points from the Zenon Media database** and press **Save**.
+3. **Set it up in G-Producer.** In **Settings → General → Zenon Media** (it appears once the folder is set) fill in server (write its numeric address, like `192.168.x.y`, rather than its name: a name that works on another computer may not be known to this one), port, database (and the instance, only if the server has one), user and password. Press **Test connection**: it says whether it connected or what is wrong. Then switch on **Read the points from the Zenon Media database** and press **Save**.
 4. **Where the password goes.** It is saved sealed with the computer's keystore, in a file next to the configuration, not in the shows file, so a backup never carries it; on another computer it must be typed again. For `g-producer watch` and runs without a window, set `G_PRODUCER_ZENON_DB_PASSWORD` in the environment: it is used and never written to a file.
 5. **Check with an item you know.** Type its ID: under it the card shows the name and the points read from Zenon Media. Compare them with what you see in Zenon Media.
 
-If something is wrong the messages say so: "did not answer" (address, port, firewall, or this computer cannot reach the server), "refused the user name or the password", "may not read the items" (the user lacks read access). If the database is switched on and cannot be reached, a montage that uses a Zenon Media ID stops with a clear error, instead of quietly sounding different. Switch it off in the same place and G-Producer goes back to measuring the file.
+If something is wrong the messages say so: "did not answer" (address, port, firewall, or this computer cannot reach the server), "does not know that server name" (use the numeric address), "refused the user name or the password", "may not read the items" (the user lacks read access). If the database is switched on and cannot be reached, a montage that uses a Zenon Media ID stops with a clear error, instead of quietly sounding different. Switch it off in the same place and G-Producer goes back to measuring the file.
 
 ## Alerts
 
@@ -204,7 +204,7 @@ In the show, **How often is this show made?** chooses *Several times a day* (eve
 
 ### Where the alerts go
 
-In **Settings → General → Alerts** choose what you want to know (a montage failed, did not run when expected, works again) and after how many failures in a row. Channels: a notice on this computer (app only), **Telegram** (a bot token and one or more chat IDs, each with a note) and **email** (an SMTP server, one message to everybody, all in Bcc; with a user name the connection must be encrypted). Every message starts with `[G-Producer]`, or `[G-Producer · name]` if you name the installation, and each channel has **Send test**. A message that cannot be sent is tried again right away, after 10 seconds and after 60 seconds, and again at the next look if it never arrived. Tokens and passwords are stored encrypted with the keystore of the computer; on another computer they must be typed again. For `g-producer watch` and other runs without a window, set `G_PRODUCER_TELEGRAM_TOKEN` and `G_PRODUCER_SMTP_PASSWORD` in the environment: they are used and never written to a file.
+In **Settings → Alerts** choose what you want to know (a montage failed, did not run when expected, works again) and after how many failures in a row. Channels: a notice on this computer (app only), **Telegram** (a bot token and one or more chat IDs, each with a note) and **email** (an SMTP server, one message to everybody, all in Bcc; with a user name the connection must be encrypted). Every message starts with `[G-Producer]`, or `[G-Producer · name]` if you name the installation, and each channel has **Send test**. A message that cannot be sent is tried again right away, after 10 seconds and after 60 seconds, and again at the next look if it never arrived. Tokens and passwords are stored encrypted with the keystore of the computer; on another computer they must be typed again. For `g-producer watch` and other runs without a window, set `G_PRODUCER_TELEGRAM_TOKEN` and `G_PRODUCER_SMTP_PASSWORD` in the environment: they are used and never written to a file.
 
 ## Safety of the files
 

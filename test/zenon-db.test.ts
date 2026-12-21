@@ -69,6 +69,7 @@ test('errors: login, permission, database and network problems are named; the pa
   assert.equal(code({ number: 18456 }), 'login-failed');
   assert.equal(code({ number: 4060 }), 'no-database');
   assert.equal(code({ number: 229 }), 'no-permission');
+  assert.equal(code({ code: 'ESOCKET', message: 'Failed to connect to SOMESERVER:1433 - getaddrinfo ENOTFOUND SOMESERVER' }), 'name-not-found');
   assert.equal(code({ code: 'ESOCKET', message: 'x' }), 'unreachable');
   assert.equal(code({ code: 'ETIMEOUT', message: 'x' }), 'unreachable');
   assert.equal(code(new Error('odd')), 'other');

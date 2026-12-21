@@ -3,7 +3,7 @@
 // the page shows General, Backup and Help & About only.
 import { categoryColor, listCategories } from './categories.js';
 
-const TABS = ['general', 'alerts', 'updates', 'backup', 'help'];
+const TABS = ['general', 'alerts', 'categories', 'updates', 'backup', 'help'];
 const mb = (bytes) => (bytes / 1048576).toFixed(1);
 
 /**
@@ -39,6 +39,7 @@ export function createSettings(ctx) {
     renderAlerts();
     renderFfmpeg();
     renderZenon();
+    renderInstallation();
     renderGeneral();
     if (gp) renderUpdateBox();
     renderBackup();
@@ -164,7 +165,7 @@ export function createSettings(ctx) {
     );
     const failAfter = h('input', { type: 'number', id: 'al-failAfter', min: '1', max: '20', step: '1', value: String(a.failAfter) });
     failAfter.oninput = () => (a.failAfter = Math.max(1, Math.min(20, Math.floor(Number(failAfter.value)) || 1)));
-    parts.push(h('div', { class: 'field' }, h('label', { for: 'al-failAfter', text: t('al.failAfter') }), failAfter), text('al-installation', t('al.installation'), () => a.installation, (v) => (a.installation = v), { maxlength: '40', placeholder: t('al.installationHint') }));
+    parts.push(h('div', { class: 'field' }, h('label', { for: 'al-failAfter', text: t('al.failAfter') }), failAfter));
 
     if (alerts.desktop) parts.push(check('al-desktop', t('al.desktop'), () => a.desktop, (v) => (a.desktop = v)));
 
@@ -380,6 +381,25 @@ export function createSettings(ctx) {
   }
 
   // ---- general -------------------------------------------------------------------------------------------
+  // ---- the name of this installation: in General, as in every OnAir Garage app (it is kept with the alert settings) ----
+  function renderInstallation() {
+    const box = $('installation-box');
+    box.replaceChildren();
+    if (!alerts) return;
+    const input = h('input', { type: 'text', id: 'set-installation', value: alerts.settings.installation ?? '', maxlength: '40', spellcheck: 'false', placeholder: t('al.installationHint') });
+    const note = h('span', { class: 'note', id: 'set-installation-result', role: 'status' });
+    input.onchange = async () => {
+      try {
+        alerts.settings.installation = input.value.trim();
+        alerts = await api('PUT', '/api/notifications', { ...alerts.settings, language: state.lang });
+        note.textContent = t('al.saved');
+      } catch (error) {
+        note.textContent = error.message;
+      }
+    };
+    box.append(h('div', { class: 'field' }, h('label', { for: 'set-installation', text: t('al.installation') }), input, note));
+  }
+
   function renderGeneral() {
     const box = $('desktop-box');
     box.replaceChildren();
@@ -655,7 +675,10 @@ export function createSettings(ctx) {
     $('settings').showModal();
     showTab(tab);
     await loadAlerts();
-    if ($('settings').open) renderAlerts();
+    if ($('settings').open) {
+      renderAlerts();
+      renderInstallation();
+    }
   }
 
   return {

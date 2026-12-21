@@ -432,7 +432,7 @@ test('settings: the tabs are General, Alerts, Backup, Help & About in a browser;
   await page.goto(`${server.url}#shows`);
   await page.waitForSelector('#recipe-list button');
   await page.click('#settings-btn');
-  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Alerts', 'Backup', 'Help & About']);
+  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Alerts', 'Categories', 'Backup', 'Help & About']);
   assert.match(await page.textContent('#desktop-box'), /desktop app/);
   await page.click('#tab-help');
   assert.match(await page.getAttribute('#help-body a[href*="Manual"]', 'href'), /\/releases\/download\/v[\d.]+\/G-Producer-Manual-(EN|IT|ES)-[\d.]+\.pdf$/);
@@ -477,6 +477,7 @@ test('categories: type one on a show, the list groups and filters, Settings rena
   await page.selectOption('#cat-filter', '');
 
   await page.click('#settings-btn');
+  await page.click('#tab-categories');
   await page.waitForSelector('#cat-rows');
   assert.match(await page.textContent('#cat-rows'), /Weekly/);
   page.once('dialog', (d: any) => d.accept('Daily'));
@@ -523,6 +524,10 @@ test('alerts: say how often a show is made, see when it counts as late, set up T
   assert.equal(saved.expect, undefined, 'nothing selected: nothing saved');
 
   await page.click('#settings-btn');
+  // the name of this installation is in General (apps/COMMON-FEATURES.md 5.3) and is kept with the alert settings
+  await page.fill('#set-installation', 'Studio 2');
+  await page.press('#set-installation', 'Tab');
+  await page.waitForFunction(() => /Saved/.test(document.getElementById('set-installation-result')?.textContent ?? ''));
   await page.click('#tab-alerts');
   await page.waitForSelector('#al-tg-token');
   assert.equal(await page.getAttribute('#al-tg-token', 'type'), 'password');
@@ -534,7 +539,6 @@ test('alerts: say how often a show is made, see when it counts as late, set up T
   await page.fill('#al-tg-note-0', 'tech');
   await page.check('#al-tg-enabled');
   await page.fill('#al-em-to', 'a@example.com, b@example.org');
-  await page.fill('#al-installation', 'Studio 2');
   await page.click('#al-save');
   await page.waitForFunction(() => /Saved/.test(document.getElementById('al-save-result')?.textContent ?? ''));
   const back = await (await fetch(server.url + 'api/notifications')).json();
