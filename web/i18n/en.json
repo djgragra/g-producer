@@ -514,6 +514,7 @@
  "zdb.err.login-failed": "The server refused the user name or the password.",
  "zdb.err.no-database": "The account cannot open the database: check its name and that the account may read it.",
  "zdb.err.no-permission": "The account may not read the items: ask for read access (db_datareader) on the Zenon Media database.",
+ "zdb.err.name-not-found": "This computer does not know that server name: write the server's numeric address (like 192.168.x.y) instead of the name.",
  "zdb.err.unreachable": "The server did not answer: check the address and the port, and that this computer can reach it.",
  "zdb.err.incomplete": "The connection is switched on but not complete: set it again in Settings.",
  "zdb.err.other": "The database could not be read.",

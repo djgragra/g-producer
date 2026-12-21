@@ -514,6 +514,7 @@
  "zdb.err.login-failed": "Il server ha rifiutato l'utente o la password.",
  "zdb.err.no-database": "L'account non riesce ad aprire il database: controlla il nome e che l'account possa leggerlo.",
  "zdb.err.no-permission": "L'account non può leggere gli elementi: chiedi l'accesso in lettura (db_datareader) al database di Zenon Media.",
+ "zdb.err.name-not-found": "Questo computer non conosce quel nome di server: scrivi l'indirizzo numerico del server (tipo 192.168.x.y) al posto del nome.",
  "zdb.err.unreachable": "Il server non risponde: controlla indirizzo e porta, e che questo computer lo raggiunga.",
  "zdb.err.incomplete": "La connessione è attiva ma incompleta: impostala di nuovo nelle Impostazioni.",
  "zdb.err.other": "Non è stato possibile leggere il database.",

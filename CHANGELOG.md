@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.4 — 2026-12-22
+
+- **Closing the window with the X now says that the app is still running.** A message (once) explains that G-Producer stays in the system tray, how to open it again and how to quit it, as in the other OnAir Garage apps. Before it was a system notice that Windows often hides.
+- **Settings in the same order as in every OnAir Garage app**: General, Alerts, Categories, Updates, Backup, Help & About. *Categories* is now a tab of its own, and *Name of this installation* is in General (it is still the name at the start of every alert).
+- **Zenon Media database**: if the server is given by a name this computer cannot resolve, the message now says so and asks for the numeric address (a name that works elsewhere may not be known to this PC); the manual says it too.
+
 ## 26.12.3 — 2026-12-21
 
 - **The release now carries the desktop app and its installers**, as decided on 1 December: `G-Producer-Setup-<version>.exe` (Windows), `G-Producer-<version>-arm64.dmg` and `-x64.dmg` (Mac), `G-Producer-<version>.AppImage` (Linux). 26.12.1 and 26.12.2 only had the command-line program, which opens the page in the browser. That program is still published, as `G-Producer-CLI-<version>-<system>`, for servers.

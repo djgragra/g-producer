@@ -137,6 +137,7 @@
     <div class="tabs" role="tablist" id="settings-tabs">
       <button type="button" role="tab" id="tab-general" aria-controls="pane-general" data-i18n="set.general"></button>
       <button type="button" role="tab" id="tab-alerts" aria-controls="pane-alerts" data-i18n="al.title"></button>
+      <button type="button" role="tab" id="tab-categories" aria-controls="pane-categories" data-i18n="cat.title"></button>
       <button type="button" role="tab" id="tab-updates" aria-controls="pane-updates" data-i18n="set.updates" hidden></button>
       <button type="button" role="tab" id="tab-backup" aria-controls="pane-backup" data-i18n="set.backup"></button>
       <button type="button" role="tab" id="tab-help" aria-controls="pane-help" data-i18n="help.title"></button>
@@ -150,13 +151,16 @@
           <select id="theme"><option value="dark" data-i18n="theme.dark"></option><option value="light" data-i18n="theme.light"></option><option value="system" data-i18n="theme.system"></option></select>
         </label>
       </div>
-      <div id="categories-box"></div>
       <div id="ffmpeg-box"></div>
       <div id="zenon-box"></div>
+      <div id="installation-box"></div>
       <div id="desktop-box"></div>
     </section>
     <section id="pane-alerts" role="tabpanel" aria-labelledby="tab-alerts" class="pane" hidden>
       <div id="alerts-box"></div>
+    </section>
+    <section id="pane-categories" role="tabpanel" aria-labelledby="tab-categories" class="pane" hidden>
+      <div id="categories-box"></div>
     </section>
     <section id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" class="pane" hidden>
       <div id="update-box"></div>

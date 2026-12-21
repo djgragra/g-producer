@@ -82,7 +82,7 @@ Se inicia con un doble clic en el programa, o con `g-producer serve --config con
 
 ### Categorías
 
-Una categoría es un texto libre en un show: un tipo de producción, una emisora, lo que quieras. Se escribe en el campo **Categoría** del show (se sugieren las que ya están en uso). La lista agrupa los shows por categoría, con un punto de color y el número, y un menú sobre la lista filtra por una sola. En **Ajustes → General → Categorías** cada una tiene un color (automático y estable, o el que elijas), **Renombrar** (un nombre que ya existe une las dos) y **Eliminar** (pregunta adónde van sus shows: otra categoría o ninguna; un show nunca se elimina). Las categorías viajan con la copia de seguridad y nunca cambian el audio.
+Una categoría es un texto libre en un show: un tipo de producción, una emisora, lo que quieras. Se escribe en el campo **Categoría** del show (se sugieren las que ya están en uso). La lista agrupa los shows por categoría, con un punto de color y el número, y un menú sobre la lista filtra por una sola. En **Ajustes → Categorías** cada una tiene un color (automático y estable, o el que elijas), **Renombrar** (un nombre que ya existe une las dos) y **Eliminar** (pregunta adónde van sus shows: otra categoría o ninguna; un show nunca se elimina). Las categorías viajan con la copia de seguridad y nunca cambian el audio.
 
 ## Opciones de un show
 
@@ -188,11 +188,11 @@ CREATE USER [g_producer_lectura] FOR LOGIN [g_producer_lectura];
 ALTER ROLE [db_datareader] ADD MEMBER [g_producer_lectura];
 ```
 
-3. **Configúralo en G-Producer.** En **Ajustes → General → Zenon Media** (aparece cuando la carpeta está definida) escribe servidor, puerto, base de datos (y la instancia, solo si el servidor tiene una), usuario y contraseña. Pulsa **Probar la conexión**: dice si se conectó o qué falla. Después activa **Leer los puntos de la base de datos de Zenon Media** y pulsa **Guardar**.
+3. **Configúralo en G-Producer.** En **Ajustes → General → Zenon Media** (aparece cuando la carpeta está definida) escribe servidor (su dirección numérica, como `192.168.x.y`, mejor que su nombre: un nombre que funciona en otro ordenador puede no ser conocido por este), puerto, base de datos (y la instancia, solo si el servidor tiene una), usuario y contraseña. Pulsa **Probar la conexión**: dice si se conectó o qué falla. Después activa **Leer los puntos de la base de datos de Zenon Media** y pulsa **Guardar**.
 4. **Dónde va la contraseña.** Se guarda cifrada con el almacén de claves del ordenador, en un archivo junto a la configuración, no en el archivo de los shows: una copia de seguridad nunca la contiene; en otro ordenador hay que escribirla de nuevo. Para `g-producer watch` y las ejecuciones sin ventana define `G_PRODUCER_ZENON_DB_PASSWORD` en el entorno: se usa y nunca se escribe en un archivo.
 5. **Comprueba con un elemento que conozcas.** Escribe su ID: debajo la ficha muestra el nombre y los puntos leídos de Zenon Media. Compáralos con lo que ves en Zenon Media.
 
-Si algo falla, los mensajes lo dicen: «el servidor no responde» (dirección, puerto, cortafuegos, o este ordenador no llega al servidor), «rechazó el usuario o la contraseña», «no puede leer los elementos» (al usuario le falta el permiso de lectura). Si la base de datos está activada y no se alcanza, un montaje que usa un ID de Zenon Media se detiene con un error claro, en lugar de sonar distinto sin avisar. Se apaga en el mismo sitio y G-Producer vuelve a medir el archivo.
+Si algo falla, los mensajes lo dicen: «el servidor no responde» (dirección, puerto, cortafuegos, o este ordenador no llega al servidor), «no conoce ese nombre de servidor» (usa la dirección numérica), «rechazó el usuario o la contraseña», «no puede leer los elementos» (al usuario le falta el permiso de lectura). Si la base de datos está activada y no se alcanza, un montaje que usa un ID de Zenon Media se detiene con un error claro, en lugar de sonar distinto sin avisar. Se apaga en el mismo sitio y G-Producer vuelve a medir el archivo.
 
 ## Alertas
 
@@ -204,7 +204,7 @@ En el show, **¿Cada cuánto se hace este show?** elige *Varias veces al día* (
 
 ### Adónde llegan las alertas
 
-En **Ajustes → General → Alertas** elige qué quieres saber (un montaje falló, no se ejecutó cuando se esperaba, vuelve a funcionar) y tras cuántos fallos seguidos. Los canales: un aviso en este ordenador (solo la aplicación), **Telegram** (un token de bot y uno o más chat ID, cada uno con una nota) y **correo** (un servidor SMTP, un solo mensaje para todos, todos en Cco; con usuario la conexión debe ir cifrada). Cada mensaje empieza con `[G-Producer]`, o `[G-Producer · nombre]` si das nombre a la instalación, y cada canal tiene **Enviar prueba**. Un mensaje que no sale se reintenta enseguida, a los 10 segundos y a los 60, y de nuevo en la siguiente revisión si nunca llegó. Los tokens y las contraseñas se guardan cifrados con el llavero del ordenador; en otro ordenador hay que escribirlos de nuevo. Para `g-producer watch` y las ejecuciones sin ventana define en el entorno `G_PRODUCER_TELEGRAM_TOKEN` y `G_PRODUCER_SMTP_PASSWORD`: se usan y nunca se escriben en un archivo.
+En **Ajustes → Alertas** elige qué quieres saber (un montaje falló, no se ejecutó cuando se esperaba, vuelve a funcionar) y tras cuántos fallos seguidos. Los canales: un aviso en este ordenador (solo la aplicación), **Telegram** (un token de bot y uno o más chat ID, cada uno con una nota) y **correo** (un servidor SMTP, un solo mensaje para todos, todos en Cco; con usuario la conexión debe ir cifrada). Cada mensaje empieza con `[G-Producer]`, o `[G-Producer · nombre]` si das nombre a la instalación, y cada canal tiene **Enviar prueba**. Un mensaje que no sale se reintenta enseguida, a los 10 segundos y a los 60, y de nuevo en la siguiente revisión si nunca llegó. Los tokens y las contraseñas se guardan cifrados con el llavero del ordenador; en otro ordenador hay que escribirlos de nuevo. Para `g-producer watch` y las ejecuciones sin ventana define en el entorno `G_PRODUCER_TELEGRAM_TOKEN` y `G_PRODUCER_SMTP_PASSWORD`: se usan y nunca se escriben en un archivo.
 
 ## Seguridad de los archivos
 

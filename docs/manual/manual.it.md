@@ -82,7 +82,7 @@ Si avvia con un doppio clic sul programma, oppure con `g-producer serve --config
 
 ### Categorie
 
-Una categoria è un testo libero su uno show: un tipo di produzione, una radio, quello che vuoi. La scrivi nel campo **Categoria** dello show (quelle già in uso vengono suggerite). L'elenco raggruppa gli show per categoria, con un pallino colorato e il numero, e un menu sopra l'elenco filtra su una sola. In **Impostazioni → Generale → Categorie** ognuna ha un colore (automatico e stabile, oppure scelto da te), **Rinomina** (un nome già esistente unisce le due) ed **Elimina** (chiede dove vanno i suoi show: un'altra categoria o nessuna; uno show non viene mai eliminato). Le categorie viaggiano con il backup e non cambiano mai l'audio.
+Una categoria è un testo libero su uno show: un tipo di produzione, una radio, quello che vuoi. La scrivi nel campo **Categoria** dello show (quelle già in uso vengono suggerite). L'elenco raggruppa gli show per categoria, con un pallino colorato e il numero, e un menu sopra l'elenco filtra su una sola. In **Impostazioni → Categorie** ognuna ha un colore (automatico e stabile, oppure scelto da te), **Rinomina** (un nome già esistente unisce le due) ed **Elimina** (chiede dove vanno i suoi show: un'altra categoria o nessuna; uno show non viene mai eliminato). Le categorie viaggiano con il backup e non cambiano mai l'audio.
 
 ## Opzioni di uno show
 
@@ -188,11 +188,11 @@ CREATE USER [g_producer_lettura] FOR LOGIN [g_producer_lettura];
 ALTER ROLE [db_datareader] ADD MEMBER [g_producer_lettura];
 ```
 
-3. **Impostalo in G-Producer.** In **Impostazioni → Generale → Zenon Media** (compare quando la cartella è impostata) scrivi server, porta, database (e l'istanza, solo se il server ne ha una), utente e password. Premi **Prova la connessione**: dice se si è collegato o cosa non va. Poi attiva **Leggi i punti dal database di Zenon Media** e premi **Salva**.
+3. **Impostalo in G-Producer.** In **Impostazioni → Generale → Zenon Media** (compare quando la cartella è impostata) scrivi server (l'indirizzo numerico, tipo `192.168.x.y`, meglio del nome: un nome che funziona su un altro computer può non essere noto a questo), porta, database (e l'istanza, solo se il server ne ha una), utente e password. Premi **Prova la connessione**: dice se si è collegato o cosa non va. Poi attiva **Leggi i punti dal database di Zenon Media** e premi **Salva**.
 4. **Dove va la password.** Si salva cifrata con il portachiavi del computer, in un file accanto alla configurazione, non nel file degli show: un backup non la contiene mai; su un altro computer va riscritta. Per `g-producer watch` e le esecuzioni senza finestra imposta nell'ambiente `G_PRODUCER_ZENON_DB_PASSWORD`: viene usata e mai scritta in un file.
 5. **Controlla con un elemento che conosci.** Scrivi il suo ID: sotto la scheda mostra il nome e i punti letti da Zenon Media. Confrontali con quelli che vedi in Zenon Media.
 
-Se qualcosa non va, i messaggi lo dicono: «il server non risponde» (indirizzo, porta, firewall, o questo computer non raggiunge il server), «ha rifiutato l'utente o la password», «non può leggere gli elementi» (all'utente manca il permesso di lettura). Se il database è attivo e non si raggiunge, un montaggio che usa un ID Zenon Media si ferma con un errore chiaro, invece di suonare diverso senza dirlo. Lo spegni nello stesso posto e G-Producer torna a misurare il file.
+Se qualcosa non va, i messaggi lo dicono: «il server non risponde» (indirizzo, porta, firewall, o questo computer non raggiunge il server), «non conosce quel nome di server» (usa l'indirizzo numerico), «ha rifiutato l'utente o la password», «non può leggere gli elementi» (all'utente manca il permesso di lettura). Se il database è attivo e non si raggiunge, un montaggio che usa un ID Zenon Media si ferma con un errore chiaro, invece di suonare diverso senza dirlo. Lo spegni nello stesso posto e G-Producer torna a misurare il file.
 
 ## Avvisi
 
@@ -204,7 +204,7 @@ Nello show, **Ogni quanto viene fatto questo show?** sceglie *Più volte al gior
 
 ### Dove arrivano gli avvisi
 
-In **Impostazioni → Generale → Avvisi** scegli cosa vuoi sapere (un montaggio è fallito, non è stato eseguito quando previsto, funziona di nuovo) e dopo quanti fallimenti di fila. I canali: un avviso su questo computer (solo app), **Telegram** (un token del bot e uno o più chat ID, ciascuno con una nota) ed **email** (un server SMTP, un solo messaggio per tutti, tutti in Ccn; con un utente la connessione deve essere cifrata). Ogni messaggio comincia con `[G-Producer]`, oppure `[G-Producer · nome]` se dai un nome all'installazione, e ogni canale ha **Invia prova**. Un messaggio che non parte viene ritentato subito, dopo 10 secondi e dopo 60, e di nuovo al controllo successivo se non è mai arrivato. Token e password sono salvati cifrati con il portachiavi del computer; su un altro computer vanno riscritti. Per `g-producer watch` e le esecuzioni senza finestra imposta nell'ambiente `G_PRODUCER_TELEGRAM_TOKEN` e `G_PRODUCER_SMTP_PASSWORD`: vengono usati e mai scritti in un file.
+In **Impostazioni → Avvisi** scegli cosa vuoi sapere (un montaggio è fallito, non è stato eseguito quando previsto, funziona di nuovo) e dopo quanti fallimenti di fila. I canali: un avviso su questo computer (solo app), **Telegram** (un token del bot e uno o più chat ID, ciascuno con una nota) ed **email** (un server SMTP, un solo messaggio per tutti, tutti in Ccn; con un utente la connessione deve essere cifrata). Ogni messaggio comincia con `[G-Producer]`, oppure `[G-Producer · nome]` se dai un nome all'installazione, e ogni canale ha **Invia prova**. Un messaggio che non parte viene ritentato subito, dopo 10 secondi e dopo 60, e di nuovo al controllo successivo se non è mai arrivato. Token e password sono salvati cifrati con il portachiavi del computer; su un altro computer vanno riscritti. Per `g-producer watch` e le esecuzioni senza finestra imposta nell'ambiente `G_PRODUCER_TELEGRAM_TOKEN` e `G_PRODUCER_SMTP_PASSWORD`: vengono usati e mai scritti in un file.
 
 ## Sicurezza dei file
 

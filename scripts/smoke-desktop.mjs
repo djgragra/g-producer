@@ -34,7 +34,7 @@ try {
   const state = await page.evaluate(() => window.gp.state());
   check(/^\d+\.\d+\.\d+$/.test(state.version), `version ${state.version}`);
   await page.click('#settings-btn');
-  check((await page.locator('#settings-tabs button:visible').count()) === 5, 'Settings has five tabs');
+  check((await page.locator('#settings-tabs button:visible').count()) === 6, 'Settings has six tabs');
 } catch (error) {
   console.log(`FAIL ${error.message}`);
   failed = true;
