@@ -255,8 +255,9 @@ function validateProduction(raw: unknown, path: string, problems: Problem[]): Pr
     if (!isObj(out)) {
       problems.push({ level: 'error', path: `${path}.output`, message: 'Must be an object' });
     } else {
-      checkKeys(out, ['path', 'sampleRate', 'channels'], `${path}.output`, problems);
+      checkKeys(out, ['path', 'item', 'sampleRate', 'channels'], `${path}.output`, problems);
       if ('path' in out) str(out.path, `${path}.output.path`, problems);
+      if ('item' in out) str(out.item, `${path}.output.item`, problems);
       if ('sampleRate' in out) intIn(out.sampleRate, 8000, 192000, `${path}.output.sampleRate`, problems);
       if ('channels' in out && out.channels !== 1 && out.channels !== 2) {
         problems.push({ level: 'error', path: `${path}.output.channels`, message: 'Must be 1 or 2' });

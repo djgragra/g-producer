@@ -310,7 +310,9 @@ function toSpec() {
   if (!spec.expect) delete spec.expect;
   spec.category = (spec.category ?? '').trim();
   if (!spec.category) delete spec.category;
-  if (!spec.output?.path) delete spec.output;
+  if (spec.output && !spec.output.item?.trim()) delete spec.output.item;
+  else if (spec.output) spec.output.item = spec.output.item.trim();
+  if (!spec.output?.path && !spec.output?.item) delete spec.output;
   if (spec.options && Object.keys(spec.options).length === 0) delete spec.options;
   return spec;
 }
@@ -496,6 +498,46 @@ function renderDetails() {
   bindText('f-outputPath', () => d.output?.path, (v) => {
     d.output = { ...(d.output ?? {}), path: v };
   });
+  renderOutputZenon();
+}
+
+// With Zenon Media switched on, the output can be an ID: the item must already exist and its file is the one replaced.
+let outputZenonTimer = 0;
+function renderOutputZenon() {
+  const d = state.draft;
+  const field = $('f-outputZenon-field');
+  field.hidden = !state.info?.zenon;
+  const status = $('f-outputZenon-status');
+  const refresh = async () => {
+    const id = (d.output?.item ?? '').trim();
+    $('f-outputPath').disabled = Boolean(id);
+    $('f-outputBrowse').disabled = Boolean(id);
+    status.className = '';
+    if (!id) {
+      status.textContent = t('det.outputZenonHint');
+      return;
+    }
+    const info = await lookupZenon(id).catch(() => null);
+    if ((d.output?.item ?? '').trim() !== id) return; // typed on meanwhile
+    if (!info || info.valid === false) {
+      status.textContent = t('det.outputZenonBad');
+      status.className = 'warn';
+    } else if (!info.exists) {
+      status.textContent = t('det.outputZenonMissing');
+      status.className = 'warn';
+    } else if (!/\.wav$/i.test(info.path)) {
+      status.textContent = t('det.outputZenonFormat', { ext: info.path.split('.').pop().toUpperCase() });
+      status.className = 'warn';
+    } else {
+      status.textContent = t('det.outputZenonFound', { path: info.path });
+    }
+  };
+  bindText('f-outputZenon', () => d.output?.item, (v) => {
+    d.output = { ...(d.output ?? {}), item: v };
+    clearTimeout(outputZenonTimer);
+    outputZenonTimer = setTimeout(refresh, 300);
+  });
+  refresh();
 }
 
 // ---- "how often is this show made?" (alerts) ---------------------------------------------------------------
@@ -2024,7 +2066,7 @@ async function run(mode, startMs = state.cursorMs ?? 0) {
   const slot = missingSlot();
   if (slot) return showResult({ failed: { code: 'SLOT_MISSING', message: t('run.needFile', { slot }), params: { slot } } });
   const outDir = $('f-outDir').value.trim();
-  if (mode === 'run' && !outDir && !state.draft.output?.path) return showResult({ failed: { code: 'JOB_INVALID', message: t('run.noOutput'), params: {} } });
+  if (mode === 'run' && !outDir && !state.draft.output?.path && !state.draft.output?.item?.trim()) return showResult({ failed: { code: 'JOB_INVALID', message: t('run.noOutput'), params: {} } });
   const buttons = ['btn-test', 'btn-generate'].map($);
   buttons.forEach((b) => (b.disabled = true));
   $('result').replaceChildren(h('p', { text: t('run.working') }));

@@ -88,6 +88,8 @@ export const DEFAULT_OPTIONS: Readonly<Options> = {
 
 export interface OutputSpec {
   path?: string;
+  /** ID of an item that already exists in the playout source: the finished file replaces that item's file (a copy of the original is kept next to it). */
+  item?: string;
   sampleRate?: number;
   channels?: 1 | 2;
 }

@@ -7,6 +7,8 @@ import type { AudioAnalysis, ElementRef, LoudnormMeasure, PointsResolution } fro
 export interface PointSource {
   readonly id: string;
   resolve(ref: ElementRef): Promise<PointsResolution>;
+  /** Where the file of an existing item is (or would be), when the source can say; used to save a result into an item. */
+  locate?(item: string): Promise<{ path: string; exists: boolean }>;
 }
 
 export interface ProbeInfo {
