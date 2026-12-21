@@ -109,9 +109,9 @@ which is the key a caller can use to decide whether a result still belongs to th
 | Exit | `status` | Meaning | Error codes (`error.code`) | Retry? |
 |---|---|---|---|---|
 | 0 | `ok` | finished, output verified | – | – |
-| 10 | `input-error` | the job, the recipe or an input file is wrong | `JOB_INVALID`, `JOB_CONTRACT_UNSUPPORTED`, `CONFIG_INVALID`, `RECIPE_NOT_FOUND`, `RECIPE_AMBIGUOUS`, `SLOT_UNKNOWN`, `SLOT_MISSING`, `INPUT_MISSING`, `INPUT_UNREADABLE`, `INPUT_NOT_AUDIO`, `OUTPUT_NAME_INVALID`, `INPUT_CHANGED_DURING_RUN` | no (the last one: yes, with the new file) |
+| 10 | `input-error` | the job, the recipe or an input file is wrong | `JOB_INVALID`, `JOB_CONTRACT_UNSUPPORTED`, `CONFIG_INVALID`, `RECIPE_NOT_FOUND`, `RECIPE_AMBIGUOUS`, `SLOT_UNKNOWN`, `SLOT_MISSING`, `INPUT_MISSING`, `INPUT_UNREADABLE`, `INPUT_NOT_AUDIO`, `OUTPUT_NAME_INVALID`, `OUTPUT_ITEM_NOT_FOUND`, `OUTPUT_ITEM_FORMAT`, `INPUT_CHANGED_DURING_RUN` | no (the last one: yes, with the new file) |
 | 20 | `render-error` | the assembly failed | `RENDER_FFMPEG_FAILED`, `RENDER_TIMEOUT`, `RENDER_OUTPUT_INVALID` | maybe |
-| 30 | `environment-error` | the machine cannot do it now | `FFMPEG_MISSING`, `FFMPEG_TOO_OLD`, `OUTPUT_DIR_MISSING`, `OUTPUT_DIR_NOT_WRITABLE`, `DISK_FULL`, `OUTPUT_LOCKED` | after fixing / waiting |
+| 30 | `environment-error` | the machine cannot do it now | `FFMPEG_MISSING`, `FFMPEG_TOO_OLD`, `OUTPUT_DIR_MISSING`, `OUTPUT_ITEM_SOURCE_MISSING`, `OUTPUT_DIR_NOT_WRITABLE`, `DISK_FULL`, `OUTPUT_LOCKED` | after fixing / waiting |
 | 40 | `adapter-error` | a source or output adapter failed (source: before rendering; output sink: after, the finished audio is kept and listed in `outputs`) | `SOURCE_ADAPTER_FAILED`, `SINK_FAILED` | depends |
 | 50 | `interrupted` | stopped by a signal or the cancel file; nothing left behind | `INTERRUPTED` | yes |
 | 1 | `internal-error` | a bug; the result file is still attempted | `INTERNAL` | no |

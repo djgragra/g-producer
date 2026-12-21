@@ -3,9 +3,9 @@
 
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { access, constants, mkdtemp, rename, rm, stat } from 'node:fs/promises';
+import { access, constants, copyFile, mkdtemp, rename, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path';
 import { buildFfmpegArgs, buildLoudnormArgs } from '../core/command.ts';
 import { EXIT_CODES, ProducerError } from '../core/errors.ts';
 import type { Status } from '../core/errors.ts';
@@ -342,7 +342,25 @@ async function runRequestInner(request: RunRequest, deps: Deps, external: AbortS
     const sources = deps.createSources(loaded.config, loaded.dir);
 
     // Where the output goes (validated before any work).
-    const defaultPath = spec.output?.path ? (isAbsolute(spec.output.path) ? spec.output.path : resolve(loaded.dir, spec.output.path)) : null;
+    let defaultPath = spec.output?.path ? (isAbsolute(spec.output.path) ? spec.output.path : resolve(loaded.dir, spec.output.path)) : null;
+    // An item ID as the destination: the item must already exist, and its file (a .wav) is the one that is replaced.
+    let replacesItem = false;
+    const itemId = spec.output?.item?.trim();
+    if (itemId) {
+      const locator = [...sources.values()].find((source) => source.locate);
+      if (!locator?.locate) {
+        throw new ProducerError('OUTPUT_ITEM_SOURCE_MISSING', 'The output is an item ID, but no source that knows the items is set up', { item: itemId });
+      }
+      const found = await locator.locate(itemId);
+      if (!found.exists) {
+        throw new ProducerError('OUTPUT_ITEM_NOT_FOUND', `Item "${itemId}" has no file at ${found.path}: the item must already exist to be replaced`, { item: itemId });
+      }
+      if (extname(found.path).toLowerCase() !== '.wav') {
+        throw new ProducerError('OUTPUT_ITEM_FORMAT', `Item "${itemId}" is a ${extname(found.path).slice(1).toUpperCase()} file: G-Producer writes WAV, so nothing was changed`, { item: itemId, extension: extname(found.path).slice(1) });
+      }
+      defaultPath = found.path;
+      replacesItem = true;
+    }
     const outputName = request.outputName ?? (defaultPath ? basename(defaultPath) : `${spec.id}.wav`);
     if (!isValidOutputName(outputName)) {
       throw new ProducerError('OUTPUT_NAME_INVALID', `"${outputName}" is not a plain .wav file name`, { outputName });
@@ -478,6 +496,11 @@ async function runRequestInner(request: RunRequest, deps: Deps, external: AbortS
       for (const fp of result.inputs) fp.sha256 = await sha256File(fp.path);
     }
 
+    // The original of an item is kept next to it (not as .wav, so the archive never lists it) before it is replaced.
+    if (replacesItem && request.mode !== 'test' && finalPath === defaultPath && existsSync(finalPath)) {
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-');
+      await copyFile(finalPath, `${finalPath}.bak-${stamp}`);
+    }
     await rename(rendered, finalPath);
     const info3 = await stat(finalPath);
     result.outputs.push({

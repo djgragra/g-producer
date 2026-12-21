@@ -2,7 +2,7 @@
 
 Assembles audio elements (an opening, a bed, a voice, a jingle) into **one WAV file** with overlap, for radio.
 Build a show once from the fixed elements; afterwards only the voice file changes. Runs from the command line
-(no window, no prompts), as a service or inside a container, and from a web interface on your own computer. Version 26.12.1.
+(no window, no prompts), as a service or inside a container, and from a web interface on your own computer. Version 26.12.2.
 
 - Site: <https://onairgarage.com/tools/g-producer/> (published by the site after the release) · Author: Graziano Melzi · OnAir Garage · License: MIT
 - Systems and what has been run: see [Systems](#systems-and-what-has-been-run)

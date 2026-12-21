@@ -56,6 +56,7 @@ export function createZenon(name: string, options: Record<string, unknown> | und
 
   return {
     id: name,
+    locate: (item: string) => zenonFind(rootDir, item.trim(), extension),
     async resolve(ref: ElementRef): Promise<PointsResolution> {
       const found = await zenonFind(rootDir, ref.item.trim(), extension);
       const media = found.path;

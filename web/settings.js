@@ -3,7 +3,7 @@
 // the page shows General, Backup and Help & About only.
 import { categoryColor, listCategories } from './categories.js';
 
-const TABS = ['general', 'updates', 'backup', 'help'];
+const TABS = ['general', 'alerts', 'updates', 'backup', 'help'];
 const mb = (bytes) => (bytes / 1048576).toFixed(1);
 
 /**
@@ -568,6 +568,9 @@ export function createSettings(ctx) {
     return [`G-Producer ${i.version}`, `System: ${i.platform}`, `Node: ${i.node}`, `ffmpeg: ${i.ffmpeg.ok ? i.ffmpeg.version : 'not found'}`, `Language: ${state.lang}`, `Contracts: ${i.contracts.join(',')}`].join('\n');
   }
 
+  // the manual of this version, in the language of the page, as a PDF in the release (the same three languages as the app)
+  const manualUrl = (version) => `https://github.com/djgragra/g-producer/releases/download/v${version}/G-Producer-Manual-${String(state.lang).toUpperCase()}-${version}.pdf`;
+
   function renderHelp() {
     const i = state.info;
     if (!i) return;
@@ -584,12 +587,14 @@ export function createSettings(ctx) {
         h('dd', {},
           h('a', { href: 'https://onairgarage.com/tools/g-producer/', target: '_blank', rel: 'noopener', text: t('help.tool') }), ' · ',
           h('a', { href: 'https://github.com/djgragra/g-producer/releases', target: '_blank', rel: 'noopener', text: t('help.releases') }), ' · ',
+          h('a', { href: manualUrl(i.version), target: '_blank', rel: 'noopener', text: t('help.manual') }), ' · ',
           h('a', { href: 'mailto:hello@onairgarage.com', text: 'hello@onairgarage.com' })),
         h('dt', { text: t('help.privacy') }), h('dd', { text: t('help.privacyText') }),
         h('dt', { text: t('help.signingTitle') }), h('dd', { text: t('help.signing') }),
       ),
     );
     $('help-logs').hidden = !gp;
+    $('help-check').hidden = !gp;
   }
 
   // ---- what's new, after an update (desktop) -----------------------------------------------------------
@@ -625,6 +630,16 @@ export function createSettings(ctx) {
       }
     };
     $('help-logs').onclick = () => gp?.openLogs();
+    $('help-check').onclick = async () => {
+      $('help-check').disabled = true;
+      try {
+        upd = await gp.update.check();
+        renderAfterUpdate();
+        showTab('updates');
+      } finally {
+        $('help-check').disabled = false;
+      }
+    };
     if (!gp) return;
     desktop = await gp.state();
     upd = desktop.update;

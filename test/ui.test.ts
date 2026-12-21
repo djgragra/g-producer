@@ -427,13 +427,16 @@ test('guided new show: it starts custom, parts can be added, moved, changed and 
   await page.close();
 });
 
-test('settings: the tabs are General, Backup, Help & About in a browser; backup exports and imports through the page', { skip }, async () => {
+test('settings: the tabs are General, Alerts, Backup, Help & About in a browser; backup exports and imports through the page', { skip }, async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   await page.goto(`${server.url}#shows`);
   await page.waitForSelector('#recipe-list button');
   await page.click('#settings-btn');
-  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Backup', 'Help & About']);
+  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Alerts', 'Backup', 'Help & About']);
   assert.match(await page.textContent('#desktop-box'), /desktop app/);
+  await page.click('#tab-help');
+  assert.match(await page.getAttribute('#help-body a[href*="Manual"]', 'href'), /\/releases\/download\/v[\d.]+\/G-Producer-Manual-(EN|IT|ES)-[\d.]+\.pdf$/);
+  assert.equal(await page.locator('#help-check').isVisible(), false, 'no "check for updates" outside the desktop app');
   page.on('dialog', (d: any) => d.accept()); // "replace everything?"
   await page.click('#tab-backup');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#bk-export')]);
@@ -520,6 +523,7 @@ test('alerts: say how often a show is made, see when it counts as late, set up T
   assert.equal(saved.expect, undefined, 'nothing selected: nothing saved');
 
   await page.click('#settings-btn');
+  await page.click('#tab-alerts');
   await page.waitForSelector('#al-tg-token');
   assert.equal(await page.getAttribute('#al-tg-token', 'type'), 'password');
   await page.click('#al-tg-token-eye');

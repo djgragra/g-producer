@@ -1,5 +1,12 @@
 # Changelog
 
+## 26.12.2 — 2026-12-21
+
+- **Save into Zenon Media by ID**: with Zenon Media switched on, the show's output can be a *Zenon Media ID* (next to *Output file*). The item must already exist: the finished WAV replaces its file and a copy of the original is kept next to it (`<id>.wav.bak-<date>-<time>`). An item that is not a WAV, an unknown ID or a missing Zenon Media folder are refused with a clear message and nothing is changed. Works from the page, the command line and the automatic start. A *Test* never touches the item.
+- **Settings**: *Alerts* has its own tab (General, Alerts, Updates, Backup, Help & About), as in the other apps.
+- **Help & About**: a link to the manual (PDF) of this version in the language of the page, and a *Check for updates* button in the desktop app.
+- The zoomed-timeline test no longer fails at random.
+
 ## 26.12.1 — 2026-12-20
 
 First public release. G-Producer assembles audio files into one WAV file, with overlap, for radio: an opening with a bed, a

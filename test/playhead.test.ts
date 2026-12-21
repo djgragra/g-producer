@@ -55,6 +55,9 @@ test('moving an element on the zoomed timeline keeps the view where it was', { s
   await page.goto(`${server.url}#shows`);
   await page.waitForSelector('.tl-lane');
   for (let i = 0; i < 5; i++) await page.click('#tl-zoom-in');
+  // wait until the zoom has really widened the timeline, or there is nothing to scroll yet
+  await page.waitForFunction(() => { const s = document.querySelector('.tl-scroll') as HTMLElement; return s.scrollWidth > s.clientWidth + 200; });
+  await page.waitForTimeout(600); // the timeline may still redraw once after loading, which would reset the scroll
   await page.evaluate(() => { const s = document.querySelector('.tl-scroll') as HTMLElement; s.scrollLeft = s.scrollWidth; });
   const before = await page.$eval('.tl-scroll', (s: HTMLElement) => s.scrollLeft);
   assert.ok(before > 100);
