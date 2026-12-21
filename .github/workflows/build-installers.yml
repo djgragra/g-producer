@@ -1,4 +1,4 @@
-# Builds the single-file program for each system, the three manuals, and (only when `release_version` is given) publishes
+# Builds the desktop installer (Electron) and the command-line program for each system, the three manuals, and (only when `release_version` is given) publishes
 # the release. Run it by hand on `main`. Without a version it only builds.
 name: Build installers
 on:
@@ -61,12 +61,9 @@ jobs:
           RELEASE_VERSION: ${{ inputs.release_version }}
           PLATFORMS: ${{ inputs.platforms }}
         run: |
-          # While an app is being created only the Windows installer is built; a release builds everything.
-          if [ -n "$RELEASE_VERSION" ] || [ "$PLATFORMS" = "all" ]; then
-            echo 'matrix={"include":[{"os":"ubuntu-latest","id":"linux-x64","exe":"g-producer","ext":"tar.gz"},{"os":"macos-latest","id":"macos-arm64","exe":"g-producer","ext":"tar.gz"},{"os":"macos-15-intel","id":"macos-x64","exe":"g-producer","ext":"tar.gz"},{"os":"windows-latest","id":"win-x64","exe":"g-producer.exe","ext":"zip"}]}' >> "$GITHUB_OUTPUT"
-          else
-            echo 'matrix={"include":[{"os":"windows-latest","id":"win-x64","exe":"g-producer.exe","ext":"zip"}]}' >> "$GITHUB_OUTPUT"
-          fi
+          # A trial builds the Windows installer only; a release (or "all") builds every system (scripts/build-matrix.mjs).
+          if [ -n "$RELEASE_VERSION" ] || [ "$PLATFORMS" = "all" ]; then R=true; else R=false; fi
+          RELEASE=$R node scripts/build-matrix.mjs >> "$GITHUB_OUTPUT"
 
   test:
     needs: check
@@ -96,25 +93,41 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run build:sea
-      - name: The program starts and serves its web interface
+      - name: Command-line program (single file)
+        run: npm run build:sea
+      - name: The command-line program starts and serves its web interface
         shell: bash
         run: node scripts/smoke-sea.mjs "build/${{ matrix.exe }}"
+      - name: Desktop installer
+        shell: bash
+        run: node scripts/build-desktop.mjs && npx electron-builder ${{ matrix.target }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: The packaged desktop app starts and shows the interface
+        shell: bash
+        run: |
+          npm install --no-save playwright
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update && sudo apt-get install -y xvfb
+            xvfb-run -a node scripts/smoke-desktop.mjs "${{ matrix.unpacked }}"
+          else
+            node scripts/smoke-desktop.mjs "${{ matrix.unpacked }}"
+          fi
       - name: Package
         shell: bash
         run: |
-          NAME="G-Producer-${{ needs.check.outputs.version }}-${{ matrix.id }}"
+          VERSION="${{ needs.check.outputs.version }}"
+          NAME="G-Producer-CLI-$VERSION-${{ matrix.id }}"
           mkdir -p "pkg/$NAME"
           cp "build/${{ matrix.exe }}" LICENSE README.md CHANGELOG.md "pkg/$NAME/"
-          cd pkg
-          if [ "${{ matrix.ext }}" = "zip" ]; then 7z a -tzip "$NAME.zip" "$NAME" > /dev/null; else tar -czf "$NAME.tar.gz" "$NAME"; fi
-          ls -la
+          (cd pkg && if [ "${{ matrix.ext }}" = "zip" ]; then 7z a -tzip "$NAME.zip" "$NAME" > /dev/null; else tar -czf "$NAME.tar.gz" "$NAME"; fi; rm -rf "$NAME")
+          cp release/${{ matrix.installer }} pkg/
+          ls -la pkg
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.id }}
           path: |
-            pkg/*.zip
-            pkg/*.tar.gz
+            pkg/*
           if-no-files-found: error
           retention-days: 2
 
@@ -155,7 +168,8 @@ jobs:
         run: |
           cd files
           ls -la
-          test "$(ls *.zip *.tar.gz | wc -l)" = "4"
+          test "$(ls G-Producer-CLI-*.zip G-Producer-CLI-*.tar.gz | wc -l)" = "4"
+          test "$(ls G-Producer-Setup-*.exe G-Producer-*.dmg G-Producer-*.AppImage | wc -l)" = "4"
           test "$(ls *.pdf | wc -l)" = "3"
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt

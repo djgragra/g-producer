@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.3 — 2026-12-21
+
+- **The release now carries the desktop app and its installers**, as decided on 1 December: `G-Producer-Setup-<version>.exe` (Windows), `G-Producer-<version>-arm64.dmg` and `-x64.dmg` (Mac), `G-Producer-<version>.AppImage` (Linux). 26.12.1 and 26.12.2 only had the command-line program, which opens the page in the browser. That program is still published, as `G-Producer-CLI-<version>-<system>`, for servers.
+- The release workflow builds each installer, starts the packaged app and checks that its window shows the interface before anything is published.
+- The app can update itself from this version on (*Settings → Updates*), which the command-line program cannot.
+
 ## 26.12.2 — 2026-12-21
 
 - **Save into Zenon Media by ID**: with Zenon Media switched on, the show's output can be a *Zenon Media ID* (next to *Output file*). The item must already exist: the finished WAV replaces its file and a copy of the original is kept next to it (`<id>.wav.bak-<date>-<time>`). An item that is not a WAV, an unknown ID or a missing Zenon Media folder are refused with a clear message and nothing is changed. Works from the page, the command line and the automatic start. A *Test* never touches the item.
