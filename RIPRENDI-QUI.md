@@ -3,7 +3,7 @@
 File di stato e passaggio di consegne. **Si aggiorna alla fine di ogni sessione** (lavori da più dispositivi).
 Scritto in italiano per Graziano; i documenti tecnici in `docs/` sono in inglese.
 
-- Ultimo aggiornamento: **2026-12-21** (26.12.2: uscita con ID Zenon Media, scheda Alerts, manuale e «Controlla aggiornamenti» in Help & About)
+- Ultimo aggiornamento: **2026-12-21** (26.12.3: installer e app desktop nella release (26.12.2: uscita con ID Zenon Media, scheda Alerts, manuale e «Controlla aggiornamenti» in Help & About)
 - Prima: **2026-12-20** (sessione 8: punti e nome di Zenon Media dal database, D-087)
 - Fase: **release 26.12.1** (21 dic 2026): primo repo pubblico, storia ripartita da un solo commit pulito (l'archivio privato con la storia completa è `g-producer_P`). Modalità app, avvio automatico, app desktop, Zenon opzionale (cartella e database in sola lettura), creazione guidata, categorie, avvisi, Dashboard, elemento Libero, testina sulla timeline.
 - Lavoro svolto nel repo privato d'archivio `g-producer_P` (ramo di lavoro e PR); qui parte la storia pubblica.

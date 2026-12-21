@@ -189,3 +189,4 @@ Tracked in `RIPRENDI-QUI.md` (F-1…F-7, answered 2026-11-29, residual unknowns 
 ID of the assembled file; the four element types are Opening + Bed, Vox, Element, Bed; volume is attenuation in dB;
 Test renders a file not saved under its ID; sidecar = `ID;Title;CategoryId`; Zenon file path rule known, point
 units and item lookup still unknown.
+| D-088 | **The release carries the installers (owner, 2026-12-21).** 26.12.1 and 26.12.2 had shipped only the single-file program (D-060) although D-072 had replaced it with the desktop app: the release workflow was never moved over. From 26.12.3 a release holds the four installers (D-073 names) and the command-line program as `G-Producer-CLI-<version>-<system>`; the workflow starts each packaged app (`scripts/smoke-desktop.mjs`) before publishing. D-060's "no installers" is withdrawn. | Owner: "le app devono avere gli installer" |
