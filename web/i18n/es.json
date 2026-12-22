@@ -332,6 +332,7 @@
  "gen.computer": "Este ordenador",
  "gen.startAtLogin": "Iniciar G-Producer al iniciar sesión (oculto, en la bandeja)",
  "gen.closeToTray": "Al cerrar la ventana G-Producer sigue en la bandeja (necesario para el inicio automático)",
+ "gen.trayNotice": "Al cerrar la ventana, avisarme de que G-Producer sigue en la bandeja",
  "gen.keepAwake": "Mantener el ordenador despierto mientras G-Producer esté abierto",
  "gen.browserNote": "Estas opciones están en la app de escritorio.",
  "upd.check": "Buscar actualizaciones (una vez al día)",

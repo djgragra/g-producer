@@ -332,6 +332,7 @@
  "gen.computer": "This computer",
  "gen.startAtLogin": "Start G-Producer when I sign in (hidden, in the tray)",
  "gen.closeToTray": "Closing the window keeps G-Producer running in the tray (needed for the automatic start)",
+ "gen.trayNotice": "When I close the window, tell me that G-Producer keeps running in the tray",
  "gen.keepAwake": "Keep this computer awake while G-Producer is open",
  "gen.browserNote": "These options are in the desktop app.",
  "upd.check": "Check for updates (once a day)",

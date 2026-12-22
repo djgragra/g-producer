@@ -8,6 +8,12 @@ contextBridge.exposeInMainWorld('gp', {
   desktop: true,
   state: () => call('gp:state'),
   setSettings: (changes) => call('gp:set-settings', changes),
+  // the shell changed a setting by itself (the "Don't show again" tick of the tray box)
+  onSettings: (callback) => {
+    const listener = (_event, next) => callback(next);
+    ipcRenderer.on('gp:settings', listener);
+    return () => ipcRenderer.removeListener('gp:settings', listener);
+  },
   pickFile: (options) => call('gp:pick-file', options),
   pickFiles: (options) => call('gp:pick-files', options),
   pickFolder: (options) => call('gp:pick-folder', options),
