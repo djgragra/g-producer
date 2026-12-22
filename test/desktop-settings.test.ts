@@ -41,3 +41,12 @@ test('desktop settings: written, read again, and a damaged file gives the defaul
   assert.equal(bad.existed, true);
   assert.deepEqual(bad.settings, DEFAULT_SETTINGS);
 });
+
+test('the tray box: on by default, switched off by its tick, changeable from the page, same texts in three languages', async () => {
+  const { say } = await import('../desktop/messages.ts');
+  assert.equal(DEFAULT_SETTINGS.trayNotice, true);
+  assert.equal(sanitizeSettings({ trayNotice: false }).trayNotice, false);
+  assert.equal(sanitizeSettings({ trayNotice: 'no' }).trayNotice, true);
+  assert.equal(applyUserChanges(DEFAULT_SETTINGS, { trayNotice: false }).trayNotice, false);
+  for (const l of ['en', 'it', 'es'] as const) assert.ok(say(l, 'notice.dontShow') && say(l, 'notice.dontShow') !== 'notice.dontShow', l);
+});

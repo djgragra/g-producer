@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The "still running" message can be switched off.** The message shown when the window goes into the tray now has a *Don't show this message again* tick and appears at every close until it is ticked (before, once). *Settings → General* has a switch that brings it back.
+
 ## 26.12.4 — 2026-12-22
 
 - **Closing the window with the X now says that the app is still running.** A message (once) explains that G-Producer stays in the system tray, how to open it again and how to quit it, as in the other OnAir Garage apps. Before it was a system notice that Windows often hides.
