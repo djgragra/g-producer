@@ -151,6 +151,8 @@ Come metterlo su un PC di emittente, con un downloader o un altro programma, opp
 
 Metti il programma in una cartella sua, e il file degli show accanto (`config.json`). Gli show si fanno con la pagina: avviala con `g-producer app --config <cartella>/config.json` (oppure doppio clic e usa il file che crea), aggiungi gli show, imposta il loro **file di uscita** sulla cartella che legge il tuo sistema di messa in onda, ascolta con **Test**, **Salva**. Da lì in poi gli show li usano la pagina, la riga di comando e l'avvio automatico allo stesso modo.
 
+Con l'app desktop, un **collegamento** può aprirla su un file di show: scrivi come destinazione `G-Producer.exe /config=config.json` e metti la cartella del file in *Da*. Un nome senza cartella viene cercato in quella cartella, e se il file non c'è l'app lo dice e non parte. Senza `/config=` l'app usa gli show di chi la esegue.
+
 > **Consiglio.** Usa percorsi completi per i file che scrive il downloader e per l'uscita, e controlla che l'utente che avvia G-Producer possa leggere i primi e scrivere la seconda.
 
 ### Avviarlo da un downloader o da un altro programma

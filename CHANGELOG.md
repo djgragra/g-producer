@@ -3,6 +3,9 @@
 ## Unreleased
 
 - **Open G-Producer from another computer of the network** (optional, off by default): *Settings → General → Network access*. You choose a port and a password (at least 8 characters, kept only as a hash); the other computer opens the address shown there in its browser and logs in. The sound of *Test* plays on the computer you are using, which a remote-desktop session often does not carry. Local network only: the page does not encrypt the password. The settings can only be changed from the computer where G-Producer runs.
+- **A shortcut can open the app on a file of shows**: `G-Producer.exe /config=config.json` (also `--config=…`), with the folder of the file as *Start in*. If the file is missing the app says so and does not start.
+- **Closing message**: the message that the app stays in the tray now has a *Don't show this message again* box, and appears at every close until it is ticked. It can be switched on again in *Settings → General*. People who had seen the old notice see the new message too.
+- The desktop test list of tabs was out of date (it lacked *Alerts*).
 
 ## 26.12.4 — 2026-12-22
 

@@ -151,6 +151,8 @@ Cómo instalarlo en el PC de una emisora, con un descargador u otro programa, o 
 
 Pon el programa en una carpeta propia y el archivo de shows a su lado (`config.json`). Los shows se hacen con la página: inícialos con `g-producer app --config <carpeta>/config.json` (o doble clic y usa el archivo que crea), añade los shows, indica su **archivo de salida** en la carpeta que lee tu sistema de emisión, escucha con **Prueba** y **Guarda**. Desde entonces los shows las usan por igual la página, la línea de comandos y el inicio automático.
 
+Con la app de escritorio, un **acceso directo** puede abrirla sobre un archivo de shows: escribe como destino `G-Producer.exe /config=config.json` y pon la carpeta del archivo en *Iniciar en*. Un nombre sin carpeta se busca en esa carpeta, y si el archivo no está la app lo dice y no arranca. Sin `/config=` la app usa los shows de quien la ejecuta.
+
 > **Consejo.** Usa rutas completas para los archivos que escribe el descargador y para la salida, y comprueba que el usuario que inicia G-Producer pueda leer los primeros y escribir la segunda.
 
 ### Iniciarlo desde un descargador u otro programa

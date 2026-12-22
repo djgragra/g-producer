@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { buildSupportInfo } from '../src/app/support.ts';
 import { defaultConfigPath, ensureConfig } from '../src/cli/app-mode.ts';
 import { isAllowedExternal } from '../src/desktop/links.ts';
+import { configFromArgs } from '../src/desktop/args.ts';
 import { createLogger } from '../src/desktop/logs.ts';
 import { applyUserChanges, loadSettings, sanitizeSettings, saveSettings } from '../src/desktop/settings.ts';
 import type { DesktopSettings } from '../src/desktop/settings.ts';
@@ -104,13 +105,19 @@ function createWindow(): BrowserWindow {
     if (settings.closeToTray && tray) {
       event.preventDefault();
       win.hide();
-      if (!settings.trayNoticeShown) {
-        settings.trayNoticeShown = true;
-        persist();
-        // a dialog, as in the other OnAir Garage apps (their common features, 5.5): a system notice is
-        // often hidden by Windows (focus assist), and this message must be seen once
+      if (settings.trayNotice) {
+        // a dialog, as in the other OnAir Garage apps (their common features, 5.5): a system notice is often hidden by
+        // Windows (focus assist). It comes at every close until the person ticks "don't show again".
         const icon = existsSync(assetPath('icon.png')) ? nativeImage.createFromPath(assetPath('icon.png')).resize({ width: 64, height: 64 }) : undefined;
-        void dialog.showMessageBox({ type: 'info', title: 'G-Producer', message: say(lang(), 'notice.title'), detail: say(lang(), 'notice.body'), buttons: ['OK'], ...(icon ? { icon } : {}) }).catch(() => undefined);
+        void dialog
+          .showMessageBox({ type: 'info', title: 'G-Producer', message: say(lang(), 'notice.title'), detail: say(lang(), 'notice.body'), buttons: ['OK'], checkboxLabel: say(lang(), 'notice.again'), checkboxChecked: false, ...(icon ? { icon } : {}) })
+          .then((answer) => {
+            if (answer.checkboxChecked) {
+              settings.trayNotice = false;
+              persist();
+            }
+          })
+          .catch(() => undefined);
       }
     } else {
       quit();
@@ -260,7 +267,7 @@ function registerIpc(): void {
     return {
       version: VERSION,
       electron: process.versions.electron,
-      settings: { startAtLogin: settings.startAtLogin, closeToTray: settings.closeToTray, keepAwake: settings.keepAwake, checkUpdates: settings.checkUpdates, language: settings.language },
+      settings: { startAtLogin: settings.startAtLogin, closeToTray: settings.closeToTray, trayNotice: settings.trayNotice, keepAwake: settings.keepAwake, checkUpdates: settings.checkUpdates, language: settings.language },
       whatsNew: whats,
       update: controller?.state() ?? null,
     };
@@ -273,7 +280,7 @@ function registerIpc(): void {
     if (settings.keepAwake !== before.keepAwake) applyKeepAwake();
     if (settings.language !== before.language) refreshTray();
     persist();
-    return { startAtLogin: settings.startAtLogin, closeToTray: settings.closeToTray, keepAwake: settings.keepAwake, checkUpdates: settings.checkUpdates, language: settings.language };
+    return { startAtLogin: settings.startAtLogin, closeToTray: settings.closeToTray, trayNotice: settings.trayNotice, keepAwake: settings.keepAwake, checkUpdates: settings.checkUpdates, language: settings.language };
   });
 
   const pick = async (multiple: boolean, options: unknown): Promise<string[]> => {
@@ -399,8 +406,11 @@ async function boot(): Promise<void> {
   sweepPartials(join(userData, 'updates'));
   log('info', `G-Producer ${VERSION} starting (Electron ${process.versions.electron}, ${process.platform} ${process.arch})`);
 
-  configPath = process.env.G_PRODUCER_CONFIG || defaultConfigPath();
-  if (!process.env.G_PRODUCER_CONFIG) await ensureConfig(configPath);
+  // a shortcut can name the file: `G-Producer.exe /config=shows.json` (relative to the shortcut's folder); then the environment; then the user's folder
+  const fromArgs = configFromArgs(process.argv, process.cwd());
+  configPath = fromArgs || process.env.G_PRODUCER_CONFIG || defaultConfigPath();
+  if (!fromArgs && !process.env.G_PRODUCER_CONFIG) await ensureConfig(configPath);
+  else log('info', `configuration from ${fromArgs ? 'the command line' : 'G_PRODUCER_CONFIG'}: ${configPath}`);
   // alerts: secrets are sealed with the system keystore, and the desktop notice is shown here
   const sealer = {
     available: () => safeStorage.isEncryptionAvailable(),

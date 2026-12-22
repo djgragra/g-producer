@@ -151,6 +151,8 @@ How to set it up on the PC of a station, with a downloader or another program, o
 
 Put the program in a folder of its own, and the shows file next to it (`config.json`). Make the shows with the page: start it with `g-producer app --config <folder>/config.json` (or double-click and use the file it creates), add the shows, set their **output file** to the folder your playout system reads, listen with **Test**, **Save**. From then on the shows are used by the page, the command line and the automatic start alike.
 
+With the desktop app, a **shortcut** can open it on a file of shows: set the target to `G-Producer.exe /config=config.json` and put the folder of the file in *Start in*. A name without a folder is looked for in that folder, and if the file is not there the app says so and does not start. Without `/config=` the app uses the shows of the person who runs it.
+
 > **Advice.** Use full paths for the files the downloader writes and for the output, and make sure the user that runs G-Producer can read the first and write the second.
 
 ### Start it from a downloader or any other program

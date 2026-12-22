@@ -332,6 +332,7 @@
  "gen.computer": "Questo computer",
  "gen.startAtLogin": "Avvia G-Producer quando accedo (nascosto, nella barra)",
  "gen.closeToTray": "Chiudendo la finestra G-Producer resta in funzione nella barra (serve per l’avvio automatico)",
+ "gen.trayNotice": "Mostra un messaggio quando chiudo la finestra, che dice che l’app è ancora in funzione",
  "gen.keepAwake": "Tieni sveglio il computer finché G-Producer è aperto",
  "gen.browserNote": "Queste opzioni sono nell’app desktop.",
  "upd.check": "Cerca aggiornamenti (una volta al giorno)",

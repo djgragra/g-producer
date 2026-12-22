@@ -503,6 +503,7 @@ export function createSettings(ctx) {
       h('h3', { class: 'sub', text: t('gen.computer') }),
       option('startAtLogin', 'set-startAtLogin', t('gen.startAtLogin')),
       option('closeToTray', 'set-closeToTray', t('gen.closeToTray')),
+      option('trayNotice', 'set-trayNotice', t('gen.trayNotice')),
       option('keepAwake', 'set-keepAwake', t('gen.keepAwake')),
     );
   }

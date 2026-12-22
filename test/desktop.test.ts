@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { makeFixture } from './e2e-helpers.ts';
 
@@ -60,9 +60,10 @@ test('desktop: a real window with the same interface, the bridge, and the tabs o
   assert.equal(await page.evaluate(() => (window as any).gp?.desktop), true);
   assert.equal(await page.title(), 'G-Producer');
   await page.click('#settings-btn');
-  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Categories', 'Updates', 'Backup', 'Help & About']);
-  assert.equal(await page.locator('#desktop-box input[type="checkbox"]').count(), 3);
+  assert.deepEqual(await page.locator('#settings-tabs button:visible').allTextContents(), ['General', 'Alerts', 'Categories', 'Updates', 'Backup', 'Help & About']);
+  assert.equal(await page.locator('#desktop-box input[type="checkbox"]').count(), 4);
   assert.equal(await page.isChecked('#set-closeToTray'), true, 'closing hides the window in the tray by default');
+  assert.equal(await page.isChecked('#set-trayNotice'), true, 'the closing message is on until the person asks not to see it');
   assert.equal(await page.isChecked('#set-startAtLogin'), false, 'nothing starts at login until it is switched on');
   await page.click('#tab-updates');
   assert.equal(await page.isChecked('#set-checkUpdates'), true);
@@ -126,4 +127,24 @@ test('desktop: settings are kept in the shell\'s own file, the log says what sta
   const info = await page.evaluate(() => (window as any).gp.supportInfo());
   assert.match(info, /^G-Producer \d+\.\d+\.\d+\nElectron /);
   assert.ok(!info.includes(userData));
+});
+
+test('desktop: a shortcut can name the configuration, relative to its own folder (/config=file)', { skip }, async () => {
+  const fx2 = makeFixture();
+  const ud = mkdtempSync(join(tmpdir(), 'g-producer-desktop-cfg-'));
+  const env: Record<string, string | undefined> = { ...process.env, G_PRODUCER_USER_DATA: ud, G_PRODUCER_ALLOW_SECOND: '1' };
+  delete env.G_PRODUCER_CONFIG;
+  const second = await playwright._electron.launch({
+    executablePath: electronPath,
+    cwd: dirname(fx2.config),
+    args: [...(process.platform === 'linux' ? ['--no-sandbox'] : []), root, `/config=${basename(fx2.config)}`],
+    env,
+  });
+  try {
+    const win = await second.firstWindow();
+    await win.waitForSelector('#recipe-list button', { timeout: 30000 });
+    assert.ok((await win.locator('#recipe-list button').count()) > 0, 'the shows of that file are listed');
+  } finally {
+    await second.close().catch(() => undefined);
+  }
 });

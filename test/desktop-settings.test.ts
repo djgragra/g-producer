@@ -41,3 +41,12 @@ test('desktop settings: written, read again, and a damaged file gives the defaul
   assert.equal(bad.existed, true);
   assert.deepEqual(bad.settings, DEFAULT_SETTINGS);
 });
+
+test('the closing message is on by default, a person can switch it off and on, and the old "shown once" flag no longer counts', () => {
+  assert.equal(DEFAULT_SETTINGS.trayNotice, true);
+  assert.equal(sanitizeSettings({ trayNoticeShown: true }).trayNotice, true, 'who saw the old notice sees the new message');
+  assert.equal(sanitizeSettings({ trayNotice: false }).trayNotice, false);
+  const off = applyUserChanges(DEFAULT_SETTINGS, { trayNotice: false });
+  assert.equal(off.trayNotice, false);
+  assert.equal(applyUserChanges(off, { trayNotice: true }).trayNotice, true);
+});

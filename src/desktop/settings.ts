@@ -23,7 +23,8 @@ export interface DesktopSettings {
   update: UpdateChoice;
   lastCheck: { at: number; ok: boolean; error?: string } | null;
   lastError: { t: number; message: string } | null;
-  trayNoticeShown: boolean;
+  /** Show the message that the app stays in the tray, at every close, until the person ticks "don't show again". */
+  trayNotice: boolean;
   window: WindowState;
 }
 
@@ -37,7 +38,7 @@ export const DEFAULT_SETTINGS: DesktopSettings = {
   update: {},
   lastCheck: null,
   lastError: null,
-  trayNoticeShown: false,
+  trayNotice: true,
   window: { width: 1280, height: 860, maximized: false },
 };
 
@@ -67,7 +68,7 @@ export function sanitizeSettings(raw: unknown, base: DesktopSettings = DEFAULT_S
     },
     lastCheck: check ? { at: check.at as number, ok: check.ok === true, ...(typeof check.error === 'string' ? { error: check.error.slice(0, 300) } : {}) } : base.lastCheck,
     lastError: error ? { t: error.t as number, message: String(error.message ?? '').slice(0, 300) } : base.lastError,
-    trayNoticeShown: bool(r.trayNoticeShown, base.trayNoticeShown),
+    trayNotice: bool(r.trayNotice, base.trayNotice),
     window: {
       width: int(w.width, 640, 10000) ?? base.window.width,
       height: int(w.height, 480, 10000) ?? base.window.height,
@@ -99,7 +100,7 @@ export async function saveSettings(file: string, settings: DesktopSettings): Pro
 export function applyUserChanges(current: DesktopSettings, changes: unknown): DesktopSettings {
   const c = isObj(changes) ? changes : {};
   const next = structuredClone(current);
-  for (const key of ['startAtLogin', 'closeToTray', 'keepAwake', 'checkUpdates'] as const) if (typeof c[key] === 'boolean') next[key] = c[key];
+  for (const key of ['startAtLogin', 'closeToTray', 'trayNotice', 'keepAwake', 'checkUpdates'] as const) if (typeof c[key] === 'boolean') next[key] = c[key];
   if (c.language === 'en' || c.language === 'it' || c.language === 'es') next.language = c.language;
   return next;
 }
