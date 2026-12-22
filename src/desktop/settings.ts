@@ -23,7 +23,7 @@ export interface DesktopSettings {
   update: UpdateChoice;
   lastCheck: { at: number; ok: boolean; error?: string } | null;
   lastError: { t: number; message: string } | null;
-  /** Show the message that the app stays in the tray, at every close, until the person ticks "don't show again". */
+  /** The box shown when the window goes into the tray; its "Don't show again" tick turns this off. */
   trayNotice: boolean;
   window: WindowState;
 }

@@ -782,6 +782,11 @@ export function createSettings(ctx) {
     if (!gp) return;
     desktop = await gp.state();
     upd = desktop.update;
+    gp.onSettings?.((next) => {
+      desktop.settings = next;
+      const box = $('set-trayNotice');
+      if (box) box.checked = !!next.trayNotice;
+    });
     gp.update.onState((next) => {
       upd = next;
       renderAfterUpdate();

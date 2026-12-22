@@ -105,17 +105,18 @@ function createWindow(): BrowserWindow {
     if (settings.closeToTray && tray) {
       event.preventDefault();
       win.hide();
+      // a dialog, as in the other OnAir Garage apps (their common features, 5.5): a system notice is often hidden by
+      // Windows (focus assist). It comes at every close until the user ticks "Don't show again" (Settings → General
+      // brings it back).
       if (settings.trayNotice) {
-        // a dialog, as in the other OnAir Garage apps (their common features, 5.5): a system notice is often hidden by
-        // Windows (focus assist). It comes at every close until the person ticks "don't show again".
         const icon = existsSync(assetPath('icon.png')) ? nativeImage.createFromPath(assetPath('icon.png')).resize({ width: 64, height: 64 }) : undefined;
         void dialog
-          .showMessageBox({ type: 'info', title: 'G-Producer', message: say(lang(), 'notice.title'), detail: say(lang(), 'notice.body'), buttons: ['OK'], checkboxLabel: say(lang(), 'notice.again'), checkboxChecked: false, ...(icon ? { icon } : {}) })
-          .then((answer) => {
-            if (answer.checkboxChecked) {
-              settings.trayNotice = false;
-              persist();
-            }
+          .showMessageBox({ type: 'info', title: 'G-Producer', message: say(lang(), 'notice.title'), detail: say(lang(), 'notice.body'), buttons: ['OK'], checkboxLabel: say(lang(), 'notice.dontShow'), checkboxChecked: false, ...(icon ? { icon } : {}) })
+          .then((r) => {
+            if (!r.checkboxChecked) return;
+            settings.trayNotice = false;
+            persist();
+            mainWindow?.webContents.send('gp:settings', shellSettings()); // the switch in Settings → General follows
           })
           .catch(() => undefined);
       }
@@ -261,13 +262,18 @@ function dialogOptions(start: unknown): { defaultPath?: string } {
   return typeof start === 'string' && start !== '' && existsSync(start) ? { defaultPath: start } : {};
 }
 
+/** What the page may see and change of the shell's settings. */
+function shellSettings(): { startAtLogin: boolean; closeToTray: boolean; trayNotice: boolean; keepAwake: boolean; checkUpdates: boolean; language: string } {
+  return { startAtLogin: settings.startAtLogin, closeToTray: settings.closeToTray, trayNotice: settings.trayNotice, keepAwake: settings.keepAwake, checkUpdates: settings.checkUpdates, language: settings.language };
+}
+
 function registerIpc(): void {
   handle('gp:state', () => {
     const whats = pendingWhatsNew;
     return {
       version: VERSION,
       electron: process.versions.electron,
-      settings: { startAtLogin: settings.startAtLogin, closeToTray: settings.closeToTray, trayNotice: settings.trayNotice, keepAwake: settings.keepAwake, checkUpdates: settings.checkUpdates, language: settings.language },
+      settings: shellSettings(),
       whatsNew: whats,
       update: controller?.state() ?? null,
     };
@@ -280,7 +286,7 @@ function registerIpc(): void {
     if (settings.keepAwake !== before.keepAwake) applyKeepAwake();
     if (settings.language !== before.language) refreshTray();
     persist();
-    return { startAtLogin: settings.startAtLogin, closeToTray: settings.closeToTray, trayNotice: settings.trayNotice, keepAwake: settings.keepAwake, checkUpdates: settings.checkUpdates, language: settings.language };
+    return shellSettings();
   });
 
   const pick = async (multiple: boolean, options: unknown): Promise<string[]> => {

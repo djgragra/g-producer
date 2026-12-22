@@ -1,6 +1,6 @@
 {
   "name": "g-producer",
-  "version": "26.12.4",
+  "version": "26.12.5",
   "description": "Assembles audio elements (opening, bed, voice, jingle) into one WAV file with overlap, for radio.",
   "license": "MIT",
   "author": "Graziano Melzi <hello@onairgarage.com> (https://onairgarage.com)",
