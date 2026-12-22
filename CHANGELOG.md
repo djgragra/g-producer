@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 26.12.5 — 2026-12-22
 
 - **The "still running" message can be switched off.** The message shown when the window goes into the tray now has a *Don't show this message again* tick and appears at every close until it is ticked (before, once). *Settings → General* has a switch that brings it back.
 
