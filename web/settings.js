@@ -359,6 +359,38 @@ export function createSettings(ctx) {
     renderNetwork();
   }
 
+  /** One address with its two helpers: copy it, or save a shortcut file to put on the other computer's desktop. */
+  function netUrlItem(url) {
+    const done = h('span', { class: 'al-result ok', role: 'status' });
+    const copy = h('button', {
+      type: 'button',
+      class: 'net-copy',
+      text: t('net.copy'),
+      onclick: async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          done.textContent = t('net.copied');
+        } catch {
+          done.textContent = '';
+        }
+      },
+    });
+    const save = h('button', {
+      type: 'button',
+      class: 'net-shortcut',
+      text: t('net.shortcut'),
+      onclick: () => {
+        const blob = new Blob([`[InternetShortcut]\r\nURL=${url}\r\n`], { type: 'text/plain' });
+        const link = h('a', { href: URL.createObjectURL(blob), download: 'G-Producer.url' });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      },
+    });
+    return h('li', {}, h('code', { text: url }), ' ', copy, ' ', save, ' ', done);
+  }
+
   function renderNetwork() {
     const box = $('network-box');
     if (!netAsked) {
@@ -428,7 +460,7 @@ export function createSettings(ctx) {
       ),
     );
     if (net.listening) {
-      parts.push(h('p', { class: 'note', text: t('net.addresses') }), h('ul', { id: 'net-urls', class: 'net-urls' }, ...net.urls.map((u) => h('li', {}, h('code', { text: u })))), h('p', { class: 'note', text: t('net.firewall') }));
+      parts.push(h('p', { class: 'note', text: t('net.addresses') }), h('ul', { id: 'net-urls', class: 'net-urls' }, ...net.urls.map((u) => netUrlItem(u))), h('p', { class: 'note', text: t('net.firewall') }));
     } else if (net.enabled) {
       parts.push(h('p', { class: 'banner', id: 'net-off', text: t('net.notListening') }));
     }

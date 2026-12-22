@@ -567,7 +567,7 @@
  "net.save": "Guardar",
  "net.saved": "Guardado.",
  "net.saveFail": "No guardado: {error}",
- "net.addresses": "En el otro ordenador abre una de estas direcciones y escribe la contraseña:",
+ "net.addresses": "En el otro ordenador abre una de estas direcciones y escribe la contraseña. Guardar acceso directo da un archivo para poner en el escritorio de ese ordenador: con doble clic se abre la página.",
  "net.firewall": "Si no se abre, permite G-Producer (o este puerto) en el cortafuegos de este ordenador.",
  "net.notListening": "El acceso está activado pero no pudo arrancar (¿el puerto está ocupado?). Elige otro puerto y guarda.",
  "net.remoteOnly": "Estos ajustes solo se cambian desde el ordenador donde funciona G-Producer.",
@@ -576,5 +576,8 @@
  "net.problem.long-password": "la contraseña es demasiado larga",
  "net.problem.no-password": "define una contraseña antes de activarlo",
  "net.problem.port-in-use": "el puerto {port} ya está en uso: elige otro",
- "net.problem.listen-failed": "no se pudo abrir el puerto"
+ "net.problem.listen-failed": "no se pudo abrir el puerto",
+ "net.copy": "Copiar",
+ "net.copied": "Copiado.",
+ "net.shortcut": "Guardar acceso directo"
 }

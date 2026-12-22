@@ -567,7 +567,7 @@
  "net.save": "Salva",
  "net.saved": "Salvato.",
  "net.saveFail": "Non salvato: {error}",
- "net.addresses": "Sull'altro computer apri uno di questi indirizzi e scrivi la password:",
+ "net.addresses": "Sull'altro computer apri uno di questi indirizzi e scrivi la password. Salva collegamento dà un file da mettere sul desktop di quel computer: con un doppio clic si apre la pagina.",
  "net.firewall": "Se non si apre, consenti G-Producer (o questa porta) nel firewall di questo computer.",
  "net.notListening": "L'accesso è attivo ma non è partito (la porta è occupata?). Scegli un'altra porta e salva.",
  "net.remoteOnly": "Queste impostazioni si cambiano solo dal computer dove gira G-Producer.",
@@ -576,5 +576,8 @@
  "net.problem.long-password": "la password è troppo lunga",
  "net.problem.no-password": "imposta una password prima di attivarlo",
  "net.problem.port-in-use": "la porta {port} è già in uso: sceglierne un'altra",
- "net.problem.listen-failed": "non è stato possibile aprire la porta"
+ "net.problem.listen-failed": "non è stato possibile aprire la porta",
+ "net.copy": "Copia",
+ "net.copied": "Copiato.",
+ "net.shortcut": "Salva collegamento"
 }

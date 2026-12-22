@@ -567,7 +567,7 @@
  "net.save": "Save",
  "net.saved": "Saved.",
  "net.saveFail": "Not saved: {error}",
- "net.addresses": "On the other computer, open one of these addresses and type the password:",
+ "net.addresses": "On the other computer, open one of these addresses and type the password. Save shortcut gives a file to put on that computer's desktop: a double click opens the page.",
  "net.firewall": "If it does not open, allow G-Producer (or this port) in the firewall of this computer.",
  "net.notListening": "Access is on but could not start (is the port in use?). Choose another port and save.",
  "net.remoteOnly": "These settings can only be changed from the computer where G-Producer runs.",
@@ -576,5 +576,8 @@
  "net.problem.long-password": "the password is too long",
  "net.problem.no-password": "set a password before switching it on",
  "net.problem.port-in-use": "port {port} is already in use: choose another",
- "net.problem.listen-failed": "the port could not be opened"
+ "net.problem.listen-failed": "the port could not be opened",
+ "net.copy": "Copy",
+ "net.copied": "Copied.",
+ "net.shortcut": "Save shortcut"
 }
