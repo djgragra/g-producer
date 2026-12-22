@@ -194,6 +194,17 @@ ALTER ROLE [db_datareader] ADD MEMBER [g_producer_lectura];
 
 Si algo falla, los mensajes lo dicen: «el servidor no responde» (dirección, puerto, cortafuegos, o este ordenador no llega al servidor), «no conoce ese nombre de servidor» (usa la dirección numérica), «rechazó el usuario o la contraseña», «no puede leer los elementos» (al usuario le falta el permiso de lectura). Si la base de datos está activada y no se alcanza, un montaje que usa un ID de Zenon Media se detiene con un error claro, en lugar de sonar distinto sin avisar. Se apaga en el mismo sitio y G-Producer vuelve a medir el archivo.
 
+### Abrirlo desde otro ordenador (opcional)
+
+G-Producer se puede abrir desde otros ordenadores de tu red local, en su navegador. Sirve cuando el programa funciona en el PC de la radio y trabajas desde tu mesa: la página, la línea de tiempo y la forma de onda son las mismas, y **el sonido de Test sale del ordenador que estás usando**, algo que una conexión remota al escritorio a menudo no transmite. Los archivos, las carpetas que exploras y el audio terminado se quedan en el ordenador donde funciona G-Producer.
+
+1. En el ordenador donde funciona G-Producer abre **Ajustes → General → Acceso desde otros ordenadores**.
+2. Elige una **contraseña** (al menos 8 caracteres), marca **Permitir el acceso desde otros ordenadores** y pulsa **Guardar**. El puerto es 4710 si no lo cambias. Las direcciones que debes usar aparecen debajo del botón.
+3. En el otro ordenador abre una de esas direcciones en el navegador y escribe la contraseña. Tras unas 12 horas de uso la pide de nuevo.
+4. Si la página no se abre, permite G-Producer (o el puerto) en el cortafuegos del PC de la radio. Windows lo pregunta la primera vez.
+
+**Léelo primero.** Está pensado para una red local de confianza, nunca para internet: la página no cifra, así que la contraseña viaja en claro por la red, y quien la tenga puede leer las carpetas del PC de la radio y crear archivos de audio allí. Cinco contraseñas incorrectas bloquean esa dirección durante un minuto. Los ajustes solo se cambian desde el ordenador donde funciona G-Producer: desde otro ordenador solo puedes salir. Para cerrar el acceso, desmarca la casilla y guarda: todas las sesiones terminan al instante. Pueden usarlo varias personas, pero si dos guardan el mismo show a la vez queda el último guardado.
+
 ## Alertas
 
 G-Producer puede avisarte cuando un montaje falla o no se ejecuta cuando debería. Funciona en la aplicación, en `g-producer serve` y en `g-producer watch`, el que conviene dejar encendido en un PC de emisora; cada ejecución de un show, desde la página, desde el inicio automático o desde la línea de comandos, queda registrada, así que también queda cubierto un descargador que llama a `g-producer run`.

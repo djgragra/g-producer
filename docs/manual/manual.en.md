@@ -194,6 +194,17 @@ ALTER ROLE [db_datareader] ADD MEMBER [g_producer_read];
 
 If something is wrong the messages say so: "did not answer" (address, port, firewall, or this computer cannot reach the server), "does not know that server name" (use the numeric address), "refused the user name or the password", "may not read the items" (the user lacks read access). If the database is switched on and cannot be reached, a montage that uses a Zenon Media ID stops with a clear error, instead of quietly sounding different. Switch it off in the same place and G-Producer goes back to measuring the file.
 
+### Opening it from another computer (optional)
+
+G-Producer can be opened from other computers of your local network, in their browser. It is useful when the program runs on the station PC and you work from your desk: the page, the timeline and the waveform are the same, and **the sound of Test plays on the computer you are using**, which a remote-desktop session often does not carry. The files, the folders you browse and the finished audio stay on the computer where G-Producer runs.
+
+1. On the computer where G-Producer runs, open **Settings → General → Network access**.
+2. Choose a **password** (at least 8 characters), tick **Allow access from other computers** and press **Save**. The port is 4710 unless you change it. The addresses to use are shown below the button.
+3. On the other computer, open one of those addresses in the browser and type the password. After about 12 hours of use you are asked again.
+4. If the page does not open, allow G-Producer (or the port) in the firewall of the station PC. Windows asks the first time.
+
+**Read this first.** It is meant for a trusted local network, never for the internet: the page does not encrypt, so the password travels in clear on the network, and whoever has it can read the folders of the station PC and create audio files there. Five wrong passwords lock that address for a minute. The settings can only be changed from the computer where G-Producer runs: from another computer you can only log out. To close the access, untick the box and save: every session ends at once. Several people can use it, but a show saved by two people at the same time keeps the last save.
+
 ## Alerts
 
 G-Producer can tell you when a montage fails or does not run when it should. It works in the app, in `g-producer serve` and in `g-producer watch`, which is the one to leave running on a station PC; every run of a show, from the page, from the automatic start or from the command line, is remembered, so a downloader that calls `g-producer run` is covered too.

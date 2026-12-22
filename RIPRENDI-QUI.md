@@ -3,7 +3,8 @@
 File di stato e passaggio di consegne. **Si aggiorna alla fine di ogni sessione** (lavori da più dispositivi).
 Scritto in italiano per Graziano; i documenti tecnici in `docs/` sono in inglese.
 
-- Ultimo aggiornamento: **2026-12-21** (26.12.3: installer e app desktop nella release (26.12.2: uscita con ID Zenon Media, scheda Alerts, manuale e «Controlla aggiornamenti» in Help & About)
+- Ultimo aggiornamento: **2026-12-22** (chat cloud 9: **accesso da altri computer della rete**, D-089, nella stessa PR; non ancora pubblicato)
+- Prima: **2026-12-21** (26.12.3: installer e app desktop nella release (26.12.2: uscita con ID Zenon Media, scheda Alerts, manuale e «Controlla aggiornamenti» in Help & About)
 - Prima: **2026-12-20** (sessione 8: punti e nome di Zenon Media dal database, D-087)
 - Fase: **release 26.12.1** (21 dic 2026): primo repo pubblico, storia ripartita da un solo commit pulito (l'archivio privato con la storia completa è `g-producer_P`). Modalità app, avvio automatico, app desktop, Zenon opzionale (cartella e database in sola lettura), creazione guidata, categorie, avvisi, Dashboard, elemento Libero, testina sulla timeline.
 - Lavoro svolto nel repo privato d'archivio `g-producer_P` (ramo di lavoro e PR); qui parte la storia pubblica.
@@ -139,6 +140,7 @@ opzioni M3 tutte a scelta, formula generale con CUT IN e MIX (D-053…D-059) · 
 
 | Data | Dispositivo/chat | Cosa è stato fatto |
 |---|---|---|
+| 2026-12-22 | chat cloud 9 | **Accesso da altri computer** (D-089): secondo listener 0.0.0.0, spento di default, password (hash scrypt) in `g-producer-network.json`, pagina di accesso, sessione con cookie, blocco dopo 5 errori, impostazioni cambiabili solo dal PC locale, riquadro in Impostazioni → Generale, manuale en/it/es, 9 test nuovi (245 verdi, 5 saltati). Il suono del Test esce dal browser di chi guarda. Provato in Chromium (login, impostazioni); **non provato su una rete vera con un secondo PC**. Resta da fare (non iniziato): `--config=` per l'app desktop, casella «Non mostrare più» (backlog). |
 | 2026-12-20 | chat cloud 8 (seguito) | Dopo la prova su Windows: ID Zenon con qualsiasi formato audio (wav, mp3, flac…), selettore Zenon primo e predefinito, timeline con zoom, elemento **Libero** (parte dove vuoi, trascinabile), **anticipo/ritardo** di un Element (trascinabile), **Dashboard** con statistiche dalla cronologia (ultime 200 per show), 228 test. Da provare a mano su Windows. |
 | 2026-12-20 | chat cloud 8 | Punti, nome e Mix di Zenon Media dal database (D-087): adapter, impostazioni con password cifrata, interfaccia, manuale en/it/es, test. Dalla struttura del database vero (script di sola lettura lanciato da Graziano). |
 | 2026-12-10/11 | chat cloud 7 (seguito) | Prova su Windows: linea del tempo con ogni file intero (a strisce dopo il punto d'ingresso), errore di ffmpeg visibile, ffmpeg troppo vecchio riconosciuto (il PC di Graziano trovava per primo un 4.3.2 di un altro programma), sezione *Impostazioni → Generale → ffmpeg* per sceglierne uno. Decisione 11 dic: **ffmpeg NON incluso** (come FlowCast); invece guida di installazione (README e manuali), pulsante *Prova* nella sezione ffmpeg e compatibilità con ffmpeg 4.3 (somma con `amerge`+`pan` quando manca `amix normalize`; provato con un 4.3.1 vero: tutta la suite verde, campioni identici entro 1 LSB). Resta (chat dell'hub): una guida ffmpeg comune in `apps/COMMON-FEATURES.md`. |

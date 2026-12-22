@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Open G-Producer from another computer of the network** (optional, off by default): *Settings → General → Network access*. You choose a port and a password (at least 8 characters, kept only as a hash); the other computer opens the address shown there in its browser and logs in. The sound of *Test* plays on the computer you are using, which a remote-desktop session often does not carry. Local network only: the page does not encrypt the password. The settings can only be changed from the computer where G-Producer runs.
+
 ## 26.12.4 — 2026-12-22
 
 - **Closing the window with the X now says that the app is still running.** A message (once) explains that G-Producer stays in the system tray, how to open it again and how to quit it, as in the other OnAir Garage apps. Before it was a system notice that Windows often hides.

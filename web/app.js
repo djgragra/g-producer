@@ -81,6 +81,8 @@ async function api(method, path, body) {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await response.json().catch(() => ({}));
+  // opened from another computer and the session ended (or never began): back to the login page
+  if (response.status === 401 && data?.error?.code === 'AUTH_REQUIRED') location.href = '/login.html';
   if (!response.ok) {
     const error = new Error(data?.error?.message ?? `HTTP ${response.status}`);
     error.info = data?.error ?? { code: 'INTERNAL', message: error.message, params: {} };
