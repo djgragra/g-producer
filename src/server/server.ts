@@ -9,6 +9,8 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { homedir, platform } from 'node:os';
 import { dirname, extname, isAbsolute, resolve, sep } from 'node:path';
+import { isSea } from 'node:sea';
+import { fileURLToPath } from 'node:url';
 import { applyImport, BackupError, backupFileName, buildBackup, missingSecrets, prepareImport } from '../app/backup.ts';
 import { AlertService, healthOf } from '../app/alerts.ts';
 import { buildAlert } from '../app/alert-texts.ts';
@@ -24,6 +26,9 @@ import type { WatcherOptions } from '../app/watcher.ts';
 import { zenonFind } from '../adapters/zenon.ts';
 import type { SqlRunner } from '../adapters/zenon-db.ts';
 import { ZenonDbStore } from './zenon-db-store.ts';
+import { cookieValue, LoginLimiter, SESSION_COOKIE, Sessions } from './network-auth.ts';
+import { networkHostHeaders, NetworkStore, networkUrls, verifyPassword } from './network-store.ts';
+import type { NetworkSettings } from './network-store.ts';
 import { runRequest } from '../app/run.ts';
 import type { RunRequest } from '../app/run.ts';
 import { formatCommand } from '../core/command.ts';
@@ -106,10 +111,12 @@ const TYPES: Record<string, string> = {
 export interface ServerOptions {
   configPath: string;
   port: number;
-  /** Loopback only: any other address is refused. */
+  /** Loopback only: any other address is refused. Other computers are let in through the network access (D-089), set in the page. */
   host?: string;
   /** Start the watcher for the recipes that have a trigger (default: yes). */
   watch?: boolean | WatcherOptions;
+  /** The words that start G-Producer without a window, for the command the page offers to a downloader. */
+  cliCommand?: string[];
   /** Where the watcher reports what it does. */
   log?: (message: string) => void;
   /** Alerts (failed, not run for a while): on by default. */
@@ -129,6 +136,8 @@ export interface RunningServer {
   port: number;
   /** True while a run started from the page, or an automatic start, is working (the desktop shell refuses to update then). */
   busy(): boolean;
+  /** The addresses other computers can use, or [] while the network access is off or could not start. */
+  networkUrls(): string[];
   /** True when at least one recipe has an automatic start that is being watched. */
   watching(): boolean;
   close(): Promise<void>;
@@ -216,7 +225,7 @@ function inputsOf(raw: unknown): { slot: string; path: string }[] {
 export async function startServer(options: ServerOptions): Promise<RunningServer> {
   const host = options.host ?? '127.0.0.1';
   if (!['127.0.0.1', 'localhost', '::1'].includes(host)) {
-    throw new ProducerError('JOB_INVALID', 'The interface only listens on the local machine (127.0.0.1). For remote use, put it behind a reverse proxy that authenticates.');
+    throw new ProducerError('JOB_INVALID', 'The interface listens on the local machine (127.0.0.1). To let other computers of the network in, switch on Settings → General → Network access (it asks for a password).');
   }
   const store = new ConfigStore(resolve(options.configPath));
   await store.load(); // fails early with CONFIG_INVALID
@@ -256,6 +265,15 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   };
   let allowedHosts: string[] = [];
 
+  // network access (D-089): a second listener, only while it is switched on and has a password
+  const networkStore = new NetworkStore(store.path);
+  const sessions = new Sessions();
+  const limiter = new LoginLimiter();
+  const remoteRequests = new WeakSet<IncomingMessage>();
+  let netSettings: NetworkSettings = await networkStore.load();
+  let netServer: Server | null = null;
+  let netPort = 0;
+
   /** The Zenon adapter of the configuration, if any: its name and the folder that contains "Sounds". */
   function zenonOf(config: ConfigSpec): { name: string; root: string } | null {
     const adapter = (config.adapters ?? []).find((a) => a.type === 'zenon');
@@ -268,6 +286,20 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const { settings, retype, sealed, fromEnv } = await zenonDb.load();
     const { password, ...shown } = settings;
     return { ...shown, hasPassword: password !== '', retype, sealed, fromEnv };
+  }
+
+  /** The network access for the page: never the hash. `remote` tells the page it cannot change it from here. */
+  async function networkBody(remote: boolean): Promise<unknown> {
+    const saved = await networkStore.load();
+    return {
+      enabled: saved.enabled,
+      port: saved.port,
+      hosts: saved.hosts,
+      hasPassword: saved.passwordHash !== '',
+      remote,
+      listening: netServer !== null,
+      urls: netServer ? networkUrls(netPort, netSettings.hosts) : [],
+    };
   }
 
   async function stateBody(): Promise<unknown> {
@@ -289,6 +321,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       platform: `${platform()}`,
       node: process.version,
       configPath: store.path,
+      cliCommand: options.cliCommand ?? (isSea() ? [process.execPath] : [process.execPath, fileURLToPath(new URL('../cli/bin.ts', import.meta.url))]),
       configDir: loaded.dir,
       zenon: zenonOf(loaded.config),
       home: homedir(),
@@ -602,6 +635,29 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       return sendJson(res, 200, { configured: true, valid: true, path, exists, ...(durationMs !== undefined ? { durationMs } : {}), ...(fileTitle ? { fileTitle } : {}), ...(db ? { db } : {}) });
     }
 
+    if (route === 'GET /api/network') return sendJson(res, 200, await networkBody(remoteRequests.has(req)));
+
+    if (route === 'PUT /api/network') {
+      // only from the computer where G-Producer runs: a remote page can neither switch the access off nor change the password
+      if (remoteRequests.has(req)) return sendJson(res, 403, { error: { code: 'JOB_INVALID', message: 'Forbidden', params: {} } });
+      const previous = netSettings;
+      const next = await networkStore.prepare((await readBody(req)) as Record<string, unknown>);
+      try {
+        await applyNetwork(next);
+      } catch (error) {
+        await applyNetwork(previous).catch(() => undefined);
+        throw error;
+      }
+      await networkStore.write(next);
+      return sendJson(res, 200, await networkBody(false));
+    }
+
+    if (route === 'POST /api/logout') {
+      sessions.end(sessionOf(req));
+      res.setHeader('Set-Cookie', Sessions.expiredCookie());
+      return sendJson(res, 200, { ok: true });
+    }
+
     if (route === 'GET /api/zenon/db') return sendJson(res, 200, await zenonDbBody());
 
     if (route === 'PUT /api/zenon/db') {
@@ -662,24 +718,66 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     res.end(req.method === 'HEAD' ? undefined : data);
   }
 
-  const server: Server = createServer((req, res) => {
+  const PUBLIC_REMOTE = new Set(['/login.html', '/login.js', '/login.css', '/style.css', '/assets/icon.png']);
+
+  function sessionOf(req: IncomingMessage): string | undefined {
+    return cookieValue(req.headers.cookie, SESSION_COOKIE);
+  }
+
+  async function handleLogin(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const address = req.socket.remoteAddress ?? '?';
+    const wait = limiter.wait(address);
+    if (wait > 0) return sendJson(res, 429, { error: { code: 'AUTH_LOCKED', message: 'Too many attempts', params: { seconds: wait } } });
+    const body = await readBody(req);
+    const password = isObject(body) && typeof body.password === 'string' ? body.password : '';
+    const current = await networkStore.load();
+    if (!current.enabled || current.passwordHash === '' || !verifyPassword(password, current.passwordHash)) {
+      limiter.fail(address);
+      await new Promise((done) => setTimeout(done, 400)); // slows a guessing script down
+      return sendJson(res, 401, { error: { code: 'AUTH_FAILED', message: 'Wrong password', params: {} } });
+    }
+    limiter.ok(address);
+    res.setHeader('Set-Cookie', sessions.cookie(sessions.create()));
+    sendJson(res, 200, { ok: true });
+  }
+
+  const onRequest = (remote: boolean) => (req: IncomingMessage, res: ServerResponse): void => {
     res.setHeader('Content-Security-Policy', CSP);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Cache-Control', 'no-store');
     const url = new URL(req.url ?? '/', 'http://localhost');
     // DNS-rebinding guard: the Host header must be this server's own address.
-    if (!allowedHosts.includes(String(req.headers.host ?? ''))) {
+    const hosts = remote ? networkHostHeaders(netPort, netSettings.hosts) : allowedHosts;
+    if (!hosts.includes(String(req.headers.host ?? '').toLowerCase())) {
       res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
       return void res.end('Forbidden host');
     }
+    if (remote) remoteRequests.add(req);
     const mutating = req.method !== 'GET' && req.method !== 'HEAD';
     if (url.pathname.startsWith('/api/')) {
       // A page of another site cannot add this header without a pre-flight request, which is not answered.
       const origin = req.headers.origin;
-      if (mutating && (req.headers['x-g-producer'] !== '1' || (origin !== undefined && !allowedHosts.some((h) => origin === `http://${h}`)))) {
+      if (mutating && (req.headers['x-g-producer'] !== '1' || (origin !== undefined && !hosts.some((h) => origin.toLowerCase() === `http://${h}`)))) {
         return sendJson(res, 403, { error: { code: 'JOB_INVALID', message: 'Forbidden', params: {} } });
       }
+    }
+    if (remote && !sessions.valid(sessionOf(req))) {
+      // from another computer nothing but the login page is served without a session
+      if (req.method === 'POST' && url.pathname === '/api/login') {
+        handleLogin(req, res).catch((error: unknown) => {
+          const { status, body } = errorBody(error);
+          if (!res.headersSent) sendJson(res, status, body);
+          else res.end();
+        });
+        return;
+      }
+      if (!mutating && PUBLIC_REMOTE.has(url.pathname)) return void handleStatic(req, res, url);
+      if (url.pathname.startsWith('/api/')) return sendJson(res, 401, { error: { code: 'AUTH_REQUIRED', message: 'Log in first', params: {} } });
+      res.writeHead(302, { Location: '/login.html' });
+      return void res.end();
+    }
+    if (url.pathname.startsWith('/api/')) {
       handleApi(req, res, url).catch((error: unknown) => {
         const { status, body } = errorBody(error);
         if (!res.headersSent) sendJson(res, status, body);
@@ -692,7 +790,35 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       return void res.end();
     }
     void handleStatic(req, res, url);
-  });
+  };
+
+  const server: Server = createServer(onRequest(false));
+
+  /** Starts, stops or moves the second listener to match the settings. Throws (and leaves it off) when the port is not free. */
+  async function applyNetwork(next: NetworkSettings): Promise<void> {
+    const want = next.enabled && next.passwordHash !== '';
+    if (netServer && (!want || netPort !== next.port)) {
+      const old = netServer;
+      netServer = null;
+      old.closeAllConnections();
+      await new Promise<void>((done) => old.close(() => done()));
+    }
+    if (netSettings.passwordHash !== next.passwordHash || !want) sessions.clear();
+    netSettings = next;
+    if (!want || netServer) return;
+    const listener = createServer(onRequest(true));
+    try {
+      await new Promise<void>((done, fail) => {
+        listener.once('error', fail);
+        listener.listen(next.port, '0.0.0.0', () => done());
+      });
+    } catch (error) {
+      const inUse = (error as NodeJS.ErrnoException).code === 'EADDRINUSE';
+      throw new ProducerError('JOB_INVALID', inUse ? `Network access: port ${next.port} is already in use` : `Network access could not start: ${(error as Error).message}`, { problem: inUse ? 'port-in-use' : 'listen-failed', port: next.port });
+    }
+    netServer = listener;
+    netPort = next.port;
+  }
 
   await new Promise<void>((done, fail) => {
     server.once('error', fail);
@@ -701,13 +827,24 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const address = server.address();
   const port = typeof address === 'object' && address ? address.port : options.port;
   allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`];
+  if (netSettings.enabled && netSettings.passwordHash !== '') {
+    // an occupied port must not stop the local interface: the page tells why the access is off
+    await applyNetwork(netSettings).catch((error: Error) => options.log?.(`network access is off: ${error.message}`));
+  }
 
   return {
     url: `http://${host === '::1' ? '[::1]' : host}:${port}/`,
     port,
+    networkUrls: () => (netServer ? networkUrls(netPort, netSettings.hosts) : []),
     watching: () => (watcher?.status().recipes.length ?? 0) > 0,
     busy: () => pending > 0 || (watcher?.status().recipes.some((r) => r.busy) ?? false),
     async close() {
+      sessions.clear();
+      if (netServer) {
+        netServer.closeAllConnections();
+        await new Promise<void>((done) => netServer?.close(() => done()));
+        netServer = null;
+      }
       watcher?.stop();
       alerts?.stop();
       await new Promise<void>((done) => {

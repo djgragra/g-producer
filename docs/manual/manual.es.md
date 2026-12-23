@@ -73,7 +73,7 @@ Se inicia con un doble clic en el programa, o con `g-producer serve --config con
 - **Elementos**: para cada uno, el tipo, el archivo (**Examinar…** enumera las carpetas de tu ordenador), el nombre del slot, el **nivel** y, para las bases, el **nivel bajo la voz**, el CUT OUT y los puntos de la voz. Los elementos se mueven con las flechas.
 - **Línea de tiempo**: dibujada a partir del plan real. Muestra cuándo entra cada elemento, la base bajo la voz y su fade, el inicio y el final medidos de la voz, y el silencio final. **Arrastra el final de una sintonía o de una apertura** para mover dónde entra el elemento siguiente (también funcionan las flechas, 0,1 s; con Mayús 1 s). Se actualiza mientras escribes; explica lo que falta cuando no se puede dibujar. Las líneas discontinuas marcan dónde empieza a sonar cada elemento. Con una base bajo la voz, la apertura suena a nivel pleno hasta su CUT OUT, y el resto continúa como base bajo la voz. Tras una Prueba o al escuchar, un cursor muestra la posición; haz clic en una pista para moverlo.
 - **Forma de onda** (ábrela en un elemento): arrastra **CUT IN**, **MIX** y **CUT OUT** con el ratón. **Sugerir a partir del silencio** propone el inicio y el final del sonido con marcadores discontinuos y dos botones; no cambia nada hasta que hagas clic en uno.
-- **Crear el archivo**: **Prueba** crea un archivo para escuchar en la página (no se guarda en la carpeta de salida); **Generar** escribe el archivo real; **Copiar CMD** muestra el comando para tu sistema y lo copia; **Guardar** conserval show. Prueba y Generar usan lo que ves, guardado o no.
+- **Crear el archivo**: **Prueba** crea un archivo para escuchar en la página (no se guarda en la carpeta de salida); **Generar** escribe el archivo real; **Copiar comando para el descargador** copia la línea que un descargador puede ejecutar para el show guardado; **Guardar** conserval show. Prueba y Generar usan lo que ves, guardado o no.
 - **Ayuda y acerca de** muestra la versión, el sistema y ffmpeg, y *Copiar información de soporte* (sin nombres de archivo ni ajustes).
 
 **Cabezal.** En la línea de tiempo, haz clic donde quieras (o en la regla) para colocar el cabezal, luego pulsa **Espacio** para escuchar desde ahí y **Espacio** otra vez para parar. Si el show ha cambiado desde la última escucha, G-Producer la rehace antes. Mientras suena el cabezal se mueve y una línea de tiempo ampliada lo sigue.
@@ -151,9 +151,13 @@ Cómo instalarlo en el PC de una emisora, con un descargador u otro programa, o 
 
 Pon el programa en una carpeta propia y el archivo de shows a su lado (`config.json`). Los shows se hacen con la página: inícialos con `g-producer app --config <carpeta>/config.json` (o doble clic y usa el archivo que crea), añade los shows, indica su **archivo de salida** en la carpeta que lee tu sistema de emisión, escucha con **Prueba** y **Guarda**. Desde entonces los shows las usan por igual la página, la línea de comandos y el inicio automático.
 
+Con la app de escritorio, un **acceso directo** puede abrirla sobre un archivo de shows: escribe como destino `G-Producer.exe /config=config.json` y pon la carpeta del archivo en *Iniciar en*. Un nombre sin carpeta se busca en esa carpeta, y si el archivo no está la app lo dice y no arranca. Sin `/config=` la app usa los shows de quien la ejecuta.
+
 > **Consejo.** Usa rutas completas para los archivos que escribe el descargador y para la salida, y comprueba que el usuario que inicia G-Producer pueda leer los primeros y escribir la segunda.
 
 ### Iniciarlo desde un descargador u otro programa
+
+Con la app instalada no hace falta nada más: abre el show, guárdalo y pulsa **Copiar comando para el descargador**. La línea arranca el mismo programa `G-Producer` sin ventana (también con la app abierta), con las rutas de este ordenador ya puestas y `{filepath}` donde el descargador pone el archivo nuevo. El elemento que lo recibe debe ser un **Archivo** (no un ID de Zenon Media). Pégala en el ordenador donde está instalado G-Producer.
 
 Al terminar una descarga, haz que el descargador ejecute el comando de abajo. El descargador sustituye `{filepath}` por el archivo recién descargado (el nombre exacto de ese marcador depende del programa), y G-Producer lo pone en el slot de la voz y crea el archivo. El código de salida es 0 cuando el archivo está listo; un descargador que sepa detenerse ante un error se detendrá con cualquier otro número. Para los programas que quieren un archivo de resultado se usan los archivos de job y de resultado descritos arriba.
 
@@ -193,6 +197,18 @@ ALTER ROLE [db_datareader] ADD MEMBER [g_producer_lectura];
 5. **Comprueba con un elemento que conozcas.** Escribe su ID: debajo la ficha muestra el nombre y los puntos leídos de Zenon Media. Compáralos con lo que ves en Zenon Media.
 
 Si algo falla, los mensajes lo dicen: «el servidor no responde» (dirección, puerto, cortafuegos, o este ordenador no llega al servidor), «no conoce ese nombre de servidor» (usa la dirección numérica), «rechazó el usuario o la contraseña», «no puede leer los elementos» (al usuario le falta el permiso de lectura). Si la base de datos está activada y no se alcanza, un montaje que usa un ID de Zenon Media se detiene con un error claro, en lugar de sonar distinto sin avisar. Se apaga en el mismo sitio y G-Producer vuelve a medir el archivo.
+
+### Abrirlo desde otro ordenador (opcional)
+
+G-Producer se puede abrir desde otros ordenadores de tu red local, en su navegador. Sirve cuando el programa funciona en el PC de la radio y trabajas desde tu mesa: la página, la línea de tiempo y la forma de onda son las mismas, y **el sonido de Test sale del ordenador que estás usando**, algo que una conexión remota al escritorio a menudo no transmite. Los archivos, las carpetas que exploras y el audio terminado se quedan en el ordenador donde funciona G-Producer.
+
+1. En el ordenador donde funciona G-Producer abre **Ajustes → General → Acceso desde otros ordenadores**.
+2. Elige una **contraseña** (al menos 8 caracteres), marca **Permitir el acceso desde otros ordenadores** y pulsa **Guardar**. El puerto es 4710 si no lo cambias. Las direcciones que debes usar aparecen debajo del botón.
+3. En el otro ordenador abre una de esas direcciones en el navegador y escribe la contraseña. Tras unas 12 horas de uso la pide de nuevo.
+4. Si la página no se abre, permite G-Producer (o el puerto) en el cortafuegos del PC de la radio. Windows lo pregunta la primera vez.
+5. Las direcciones mostradas usan el nombre del ordenador y su dirección numérica: ambas funcionan desde cualquier ordenador de la red. El campo *Otro nombre que este ordenador ya tiene en tu red* **no** crea un nombre: solo le dice a G-Producer que acepte uno que tu red ya conoce (por ejemplo un alias hecho por quien gestiona el DNS, o una línea en el archivo `hosts` del otro ordenador). Si el nombre no existe, usa el nombre del ordenador o su dirección.
+
+**Léelo primero.** Está pensado para una red local de confianza, nunca para internet: la página no cifra, así que la contraseña viaja en claro por la red, y quien la tenga puede leer las carpetas del PC de la radio y crear archivos de audio allí. Cinco contraseñas incorrectas bloquean esa dirección durante un minuto. Los ajustes solo se cambian desde el ordenador donde funciona G-Producer: desde otro ordenador solo puedes salir. Para cerrar el acceso, desmarca la casilla y guarda: todas las sesiones terminan al instante. Pueden usarlo varias personas, pero si dos guardan el mismo show a la vez queda el último guardado.
 
 ## Alertas
 

@@ -73,7 +73,7 @@ Start it by double-clicking the program, or with `g-producer serve --config conf
 - **Elements**: for each one, the type, the file (**Browse…** lists the folders of your computer), the slot name, the **level** and, for beds, the **level under a voice**, the CUT OUT and the voice points. Move elements with the arrows.
 - **Timeline**: drawn from the real plan. It shows when each element enters, the bed under the voice and its fade, the measured start and end of the voice, and the final silence. **Drag the end of a jingle or an opening** to move where the next element enters (the arrow keys work too, 0.1 s; with Shift 1 s). It updates as you type; it explains what is missing when it cannot be drawn. Dashed lines mark where each element starts to play. With a bed under a voice, the opening plays at full level until its CUT OUT, then the rest of it continues as the bed under the voice. After a Test or when you listen, a cursor shows the position; click a track to move it.
 - **Waveform** (open it on an element): drag **CUT IN**, **MIX** and **CUT OUT** with the mouse. **Suggest from silence** proposes the start and end of the sound with dashed markers and two buttons; nothing changes until you click one.
-- **Make the file**: **Test** makes a file you can listen to in the page (it is not saved in the output folder); **Generate** writes the real file; **Copy CMD** shows the command for your system and copies it; **Save** stores the show. Test and Generate use what you see, saved or not.
+- **Make the file**: **Test** makes a file you can listen to in the page (it is not saved in the output folder); **Generate** writes the real file; **Copy downloader command** copies the line a downloader can run for the saved show; **Save** stores the show. Test and Generate use what you see, saved or not.
 - **Help & About** shows the version, the system and ffmpeg, and *Copy support info* (no file names, no settings).
 
 **Playhead.** On the timeline, click anywhere (or on the ruler) to put the playhead, then press **Space** to listen from there and **Space** again to stop. If the show has changed since the last listening, G-Producer makes it again first. While it plays the playhead moves, and a zoomed timeline follows it.
@@ -151,9 +151,13 @@ How to set it up on the PC of a station, with a downloader or another program, o
 
 Put the program in a folder of its own, and the shows file next to it (`config.json`). Make the shows with the page: start it with `g-producer app --config <folder>/config.json` (or double-click and use the file it creates), add the shows, set their **output file** to the folder your playout system reads, listen with **Test**, **Save**. From then on the shows are used by the page, the command line and the automatic start alike.
 
+With the desktop app, a **shortcut** can open it on a file of shows: set the target to `G-Producer.exe /config=config.json` and put the folder of the file in *Start in*. A name without a folder is looked for in that folder, and if the file is not there the app says so and does not start. Without `/config=` the app uses the shows of the person who runs it.
+
 > **Advice.** Use full paths for the files the downloader writes and for the output, and make sure the user that runs G-Producer can read the first and write the second.
 
 ### Start it from a downloader or any other program
+
+With the installed app you need nothing else: open the show, save it and press **Copy downloader command**. The line starts the same `G-Producer` program without a window (also while the app is open), with the paths of this computer already filled in and `{filepath}` where the downloader puts the new file. The element that receives it must be a **File** (not a Zenon Media ID). Paste it on the computer where G-Producer is installed.
 
 At the end of a download, let the downloader run the command below. The downloader replaces `{filepath}` with the file it has just downloaded (the exact name of that placeholder depends on the program), and G-Producer puts it in the slot of the voice and makes the file. The exit code is 0 when the file is ready; a downloader that can stop on an error will stop on any other number. For programs that want a result file, use the job and result files described above.
 
@@ -193,6 +197,18 @@ ALTER ROLE [db_datareader] ADD MEMBER [g_producer_read];
 5. **Check with an item you know.** Type its ID: under it the card shows the name and the points read from Zenon Media. Compare them with what you see in Zenon Media.
 
 If something is wrong the messages say so: "did not answer" (address, port, firewall, or this computer cannot reach the server), "does not know that server name" (use the numeric address), "refused the user name or the password", "may not read the items" (the user lacks read access). If the database is switched on and cannot be reached, a montage that uses a Zenon Media ID stops with a clear error, instead of quietly sounding different. Switch it off in the same place and G-Producer goes back to measuring the file.
+
+### Opening it from another computer (optional)
+
+G-Producer can be opened from other computers of your local network, in their browser. It is useful when the program runs on the station PC and you work from your desk: the page, the timeline and the waveform are the same, and **the sound of Test plays on the computer you are using**, which a remote-desktop session often does not carry. The files, the folders you browse and the finished audio stay on the computer where G-Producer runs.
+
+1. On the computer where G-Producer runs, open **Settings → General → Network access**.
+2. Choose a **password** (at least 8 characters), tick **Allow access from other computers** and press **Save**. The port is 4710 unless you change it. The addresses to use are shown below the button.
+3. On the other computer, open one of those addresses in the browser and type the password. After about 12 hours of use you are asked again.
+4. If the page does not open, allow G-Producer (or the port) in the firewall of the station PC. Windows asks the first time.
+5. The addresses shown use the name of the computer and its numeric address: both work from any computer of the network. The field *Another name this computer already has* does **not** create a name: it only tells G-Producer to accept one that your network already knows (for example an alias made by whoever looks after the DNS, or a line in the `hosts` file of the other computer). If the name does not exist, use the computer's name or its address.
+
+**Read this first.** It is meant for a trusted local network, never for the internet: the page does not encrypt, so the password travels in clear on the network, and whoever has it can read the folders of the station PC and create audio files there. Five wrong passwords lock that address for a minute. The settings can only be changed from the computer where G-Producer runs: from another computer you can only log out. To close the access, untick the box and save: every session ends at once. Several people can use it, but a show saved by two people at the same time keeps the last save.
 
 ## Alerts
 

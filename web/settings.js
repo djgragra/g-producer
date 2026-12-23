@@ -1,6 +1,7 @@
 // Settings: General, Updates, Backup, Help & About (the same tabs, in the same order, as the other OnAir Garage apps).
 // Updates and the options of the computer exist only in the desktop app, which gives the page `window.gp`; in a plain browser
 // the page shows General, Backup and Help & About only.
+import { copyText } from './clipboard.js';
 import { categoryColor, listCategories } from './categories.js';
 
 const TABS = ['general', 'alerts', 'categories', 'updates', 'backup', 'help'];
@@ -20,6 +21,9 @@ export function createSettings(ctx) {
   let zdb = null; // the Zenon Media database settings (the password never comes to the page)
   let zdbNote = { text: '', cls: '' };
   let zdbAsked = false;
+  let net = null; // the network access settings (the password hash never comes to the page)
+  let netNote = { text: '', cls: '' };
+  let netAsked = false;
 
   // ---- tabs ----------------------------------------------------------------------------------------------
   function showTab(name) {
@@ -39,6 +43,7 @@ export function createSettings(ctx) {
     renderAlerts();
     renderFfmpeg();
     renderZenon();
+    renderNetwork();
     renderInstallation();
     renderGeneral();
     if (gp) renderUpdateBox();
@@ -349,6 +354,115 @@ export function createSettings(ctx) {
     return box;
   }
 
+  // ---- network access: other computers of the local network, off by default (D-089) ---------------------------
+  async function loadNetwork() {
+    net = await api('GET', '/api/network').catch(() => null);
+    renderNetwork();
+  }
+
+  /** One address with its two helpers: copy it, or save a shortcut file to put on the other computer's desktop. */
+  function netUrlItem(url) {
+    const done = h('span', { class: 'al-result ok', role: 'status' });
+    const copy = h('button', {
+      type: 'button',
+      class: 'net-copy',
+      text: t('net.copy'),
+      onclick: async () => {
+        done.textContent = (await copyText(url)) ? t('net.copied') : '';
+      },
+    });
+    const save = h('button', {
+      type: 'button',
+      class: 'net-shortcut',
+      text: t('net.shortcut'),
+      onclick: () => {
+        const blob = new Blob([`[InternetShortcut]\r\nURL=${url}\r\n`], { type: 'text/plain' });
+        const link = h('a', { href: URL.createObjectURL(blob), download: 'G-Producer.url' });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      },
+    });
+    return h('li', {}, h('code', { text: url }), ' ', copy, ' ', save, ' ', done);
+  }
+
+  function renderNetwork() {
+    const box = $('network-box');
+    if (!netAsked) {
+      netAsked = true;
+      loadNetwork();
+    }
+    const parts = [h('h3', { class: 'sub', text: t('net.title') }), h('p', { class: 'note', text: t('net.help') })];
+    if (!net) return box.replaceChildren(...parts, h('p', { class: 'note', text: t('al.loading') }));
+    if (net.remote) {
+      parts.push(
+        h('p', { class: 'note', id: 'net-remote', text: t('net.remoteOnly') }),
+        h('button', {
+          type: 'button',
+          id: 'net-logout',
+          text: t('net.logout'),
+          onclick: async () => {
+            await api('POST', '/api/logout').catch(() => undefined);
+            location.href = '/login.html';
+          },
+        }),
+      );
+      return box.replaceChildren(...parts);
+    }
+    const d = { enabled: net.enabled, port: net.port, hosts: net.hosts.join(', '), password: '' };
+    const out = h('span', { id: 'net-result', class: `al-result ${netNote.cls}`, role: 'status' });
+    out.textContent = netNote.text;
+    const say = (text, cls) => {
+      netNote = { text, cls };
+      out.textContent = text;
+      out.className = `al-result ${cls}`;
+    };
+    const enabled = h('input', { type: 'checkbox', id: 'net-enabled', checked: d.enabled });
+    enabled.addEventListener('change', () => (d.enabled = enabled.checked));
+    const pass = h('input', { type: 'password', id: 'net-password', value: '', spellcheck: 'false', autocomplete: 'new-password', placeholder: net.hasPassword ? t('net.passwordSaved') : t('net.passwordHint') });
+    pass.addEventListener('input', () => (d.password = pass.value));
+    const field = (id, label, get, set, attrs = {}) => {
+      const input = h('input', { type: 'text', id, value: String(get()), spellcheck: 'false', ...attrs });
+      input.addEventListener('input', () => set(input.value));
+      return h('div', { class: 'field' }, h('label', { for: id, text: label }), input);
+    };
+    parts.push(
+      h('p', { class: 'banner', id: 'net-warning', text: t('net.warning') }),
+      h('label', { class: 'check', for: 'net-enabled' }, enabled, t('net.enable')),
+      h('div', { class: 'row' }, field('net-port', t('net.port'), () => d.port, (v) => (d.port = Math.floor(Number(v)) || 4710), { inputmode: 'numeric' }), h('div', { class: 'field' }, h('label', { for: 'net-password', text: t('net.password') }), pass)),
+      field('net-hosts', t('net.hosts'), () => d.hosts, (v) => (d.hosts = v), { placeholder: t('net.hostsHint') }),
+      h(
+        'div',
+        { class: 'row' },
+        h('button', {
+          type: 'button',
+          id: 'net-save',
+          class: 'primary',
+          text: t('net.save'),
+          onclick: async () => {
+            try {
+              net = await api('PUT', '/api/network', { enabled: d.enabled, port: d.port, hosts: d.hosts.split(/[,\s]+/).filter(Boolean), password: d.password });
+              netNote = { text: t('net.saved'), cls: 'ok' };
+              renderNetwork();
+            } catch (error) {
+              const problem = error.info?.params?.problem;
+              const known = problem && t(`net.problem.${problem}`) !== `net.problem.${problem}` ? t(`net.problem.${problem}`, { min: error.info.params.min ?? 8, port: error.info.params.port ?? d.port }) : error.message;
+              say(t('net.saveFail', { error: known }), 'bad');
+            }
+          },
+        }),
+        out,
+      ),
+    );
+    if (net.listening) {
+      parts.push(h('p', { class: 'note', text: t('net.addresses') }), h('ul', { id: 'net-urls', class: 'net-urls' }, ...net.urls.map((u) => netUrlItem(u))), h('p', { class: 'note', text: t('net.firewall') }));
+    } else if (net.enabled) {
+      parts.push(h('p', { class: 'banner', id: 'net-off', text: t('net.notListening') }));
+    }
+    box.replaceChildren(...parts);
+  }
+
   // ---- Zenon: where its audio is (works in the desktop app and in a browser) -----------------------------
   function renderZenon() {
     const box = $('zenon-box');
@@ -644,10 +758,9 @@ export function createSettings(ctx) {
     $('settings-close').onclick = () => $('settings').close();
     $('help-copy').onclick = async () => {
       try {
-        await navigator.clipboard.writeText(gp ? await gp.supportInfo() : clientSupportInfo());
-        toast(t('help.copiedSupport'));
+        if (await copyText(gp ? await gp.supportInfo() : clientSupportInfo())) toast(t('help.copiedSupport'));
       } catch {
-        /* nothing to do */
+        /* the support info could not be read */
       }
     };
     $('help-logs').onclick = () => gp?.openLogs();
