@@ -110,7 +110,7 @@
  "run.outDir": "Cartella di uscita (facoltativa)",
  "run.test": "Test",
  "run.generate": "Genera",
- "run.copy": "Copia CMD",
+ "run.copy": "Copia comando per il downloader",
  "run.save": "Salva",
  "run.testHint": "Test crea un file da ascoltare qui; non viene salvato nella cartella di uscita.",
  "run.working": "Lavoro in corso…",
@@ -579,5 +579,8 @@
  "net.problem.listen-failed": "non è stato possibile aprire la porta",
  "net.copy": "Copia",
  "net.copied": "Copiato.",
- "net.shortcut": "Salva collegamento"
+ "net.shortcut": "Salva collegamento",
+ "run.commandNote": "Incollalo dove il tuo downloader lancia un comando dopo lo scaricamento: {filepath} viene sostituito con il file nuovo.",
+ "run.commandNoSlot": "Nessun elemento di questo show è un file che cambia (sono tutti file fissi o ID), quindi il comando non riceve file.",
+ "run.saveFirst": "Salva prima lo show: il comando esegue ciò che è salvato."
 }

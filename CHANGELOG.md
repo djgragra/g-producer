@@ -6,6 +6,8 @@
 - **A shortcut can open the app on a file of shows**: `G-Producer.exe /config=config.json` (also `--config=…`), with the folder of the file as *Start in*. If the file is missing the app says so and does not start.
 - **New show, step 3**: with Zenon Media set up, the output is a *Zenon Media ID* first and a file second (the ID output existed only on the show's page). The word "null" that appeared in the guided window when the voice was an ID is gone.
 - **Copy CMD, Copy support info and Copy (address) work**: the desktop app refused every permission to its page, writing to the clipboard included, so nothing was copied.
+- **The installed app answers a downloader**: `G-Producer run …` makes a show with no window, also while the app is open, so the separate command-line program is no longer needed on that computer.
+- **Copy CMD is now *Copy downloader command***: it copies G-Producer's own `run` line for the saved show, with `{filepath}` for the new file. Before it copied the ffmpeg call, whose times fit only the voice of that moment.
 
 ## 26.12.5 — 2026-12-22
 

@@ -110,7 +110,7 @@
  "run.outDir": "Carpeta de salida (opcional)",
  "run.test": "Prueba",
  "run.generate": "Generar",
- "run.copy": "Copiar CMD",
+ "run.copy": "Copiar comando para el descargador",
  "run.save": "Guardar",
  "run.testHint": "Prueba crea un archivo para escuchar aquí; no se guarda en la carpeta de salida.",
  "run.working": "Trabajando…",
@@ -579,5 +579,8 @@
  "net.problem.listen-failed": "no se pudo abrir el puerto",
  "net.copy": "Copiar",
  "net.copied": "Copiado.",
- "net.shortcut": "Guardar acceso directo"
+ "net.shortcut": "Guardar acceso directo",
+ "run.commandNote": "Pégalo donde tu descargador ejecuta un comando tras la descarga: {filepath} se sustituye por el archivo nuevo.",
+ "run.commandNoSlot": "Ningún elemento de este show es un archivo que cambia (todos son archivos fijos o ID), así que el comando no recibe archivo.",
+ "run.saveFirst": "Guarda primero el show: el comando ejecuta lo guardado."
 }

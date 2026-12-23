@@ -9,6 +9,8 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { homedir, platform } from 'node:os';
 import { dirname, extname, isAbsolute, resolve, sep } from 'node:path';
+import { isSea } from 'node:sea';
+import { fileURLToPath } from 'node:url';
 import { applyImport, BackupError, backupFileName, buildBackup, missingSecrets, prepareImport } from '../app/backup.ts';
 import { AlertService, healthOf } from '../app/alerts.ts';
 import { buildAlert } from '../app/alert-texts.ts';
@@ -113,6 +115,8 @@ export interface ServerOptions {
   host?: string;
   /** Start the watcher for the recipes that have a trigger (default: yes). */
   watch?: boolean | WatcherOptions;
+  /** The words that start G-Producer without a window, for the command the page offers to a downloader. */
+  cliCommand?: string[];
   /** Where the watcher reports what it does. */
   log?: (message: string) => void;
   /** Alerts (failed, not run for a while): on by default. */
@@ -317,6 +321,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       platform: `${platform()}`,
       node: process.version,
       configPath: store.path,
+      cliCommand: options.cliCommand ?? (isSea() ? [process.execPath] : [process.execPath, fileURLToPath(new URL('../cli/bin.ts', import.meta.url))]),
       configDir: loaded.dir,
       zenon: zenonOf(loaded.config),
       home: homedir(),

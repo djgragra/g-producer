@@ -73,7 +73,7 @@ Start it by double-clicking the program, or with `g-producer serve --config conf
 - **Elements**: for each one, the type, the file (**Browse…** lists the folders of your computer), the slot name, the **level** and, for beds, the **level under a voice**, the CUT OUT and the voice points. Move elements with the arrows.
 - **Timeline**: drawn from the real plan. It shows when each element enters, the bed under the voice and its fade, the measured start and end of the voice, and the final silence. **Drag the end of a jingle or an opening** to move where the next element enters (the arrow keys work too, 0.1 s; with Shift 1 s). It updates as you type; it explains what is missing when it cannot be drawn. Dashed lines mark where each element starts to play. With a bed under a voice, the opening plays at full level until its CUT OUT, then the rest of it continues as the bed under the voice. After a Test or when you listen, a cursor shows the position; click a track to move it.
 - **Waveform** (open it on an element): drag **CUT IN**, **MIX** and **CUT OUT** with the mouse. **Suggest from silence** proposes the start and end of the sound with dashed markers and two buttons; nothing changes until you click one.
-- **Make the file**: **Test** makes a file you can listen to in the page (it is not saved in the output folder); **Generate** writes the real file; **Copy CMD** shows the command for your system and copies it; **Save** stores the show. Test and Generate use what you see, saved or not.
+- **Make the file**: **Test** makes a file you can listen to in the page (it is not saved in the output folder); **Generate** writes the real file; **Copy downloader command** copies the line a downloader can run for the saved show; **Save** stores the show. Test and Generate use what you see, saved or not.
 - **Help & About** shows the version, the system and ffmpeg, and *Copy support info* (no file names, no settings).
 
 **Playhead.** On the timeline, click anywhere (or on the ruler) to put the playhead, then press **Space** to listen from there and **Space** again to stop. If the show has changed since the last listening, G-Producer makes it again first. While it plays the playhead moves, and a zoomed timeline follows it.
@@ -156,6 +156,8 @@ With the desktop app, a **shortcut** can open it on a file of shows: set the tar
 > **Advice.** Use full paths for the files the downloader writes and for the output, and make sure the user that runs G-Producer can read the first and write the second.
 
 ### Start it from a downloader or any other program
+
+With the installed app you need nothing else: open the show, save it and press **Copy downloader command**. The line starts the same `G-Producer` program without a window (also while the app is open), with the paths of this computer already filled in and `{filepath}` where the downloader puts the new file. The element that receives it must be a **File** (not a Zenon Media ID). Paste it on the computer where G-Producer is installed.
 
 At the end of a download, let the downloader run the command below. The downloader replaces `{filepath}` with the file it has just downloaded (the exact name of that placeholder depends on the program), and G-Producer puts it in the slot of the voice and makes the file. The exit code is 0 when the file is ready; a downloader that can stop on an error will stop on any other number. For programs that want a result file, use the job and result files described above.
 

@@ -10,7 +10,8 @@ import { dirname, join } from 'node:path';
 import { buildSupportInfo } from '../src/app/support.ts';
 import { defaultConfigPath, ensureConfig } from '../src/cli/app-mode.ts';
 import { isAllowedExternal } from '../src/desktop/links.ts';
-import { configFromArgs } from '../src/desktop/args.ts';
+import { main as commandLine } from '../src/cli/main.ts';
+import { configFromArgs, headlessArgs } from '../src/desktop/args.ts';
 import { createLogger } from '../src/desktop/logs.ts';
 import { applyUserChanges, loadSettings, sanitizeSettings, saveSettings } from '../src/desktop/settings.ts';
 import type { DesktopSettings } from '../src/desktop/settings.ts';
@@ -435,7 +436,9 @@ async function boot(): Promise<void> {
     notice.on('click', () => showWindow());
     notice.show();
   };
-  server = await startServer({ configPath, port: 0, watch: true, sealer, desktopNotice, log: (line: string) => log('info', line, 'watch') });
+  // a downloader starts the same program without a window (`run`); from the sources, Electron needs the app folder too
+  const cliCommand = app.isPackaged ? [process.execPath] : [process.execPath, appRoot()];
+  server = await startServer({ configPath, port: 0, watch: true, cliCommand, sealer, desktopNotice, log: (line: string) => log('info', line, 'watch') });
   log('info', 'the interface is served on this computer only', 'server');
 
   // what's new, once, after an update (the CHANGELOG travels inside the app)
@@ -463,7 +466,34 @@ async function boot(): Promise<void> {
   persist();
 }
 
-if (!process.env.G_PRODUCER_ALLOW_SECOND && !app.requestSingleInstanceLock()) {
+/** `G-Producer.exe run …`: no window, no tray, no single-instance lock (the app may well be open), the command line's exit code. */
+async function headless(args: string[]): Promise<void> {
+  await app.whenReady();
+  app.dock?.hide();
+  const sealer = {
+    available: () => safeStorage.isEncryptionAvailable(),
+    seal: (plain: string) => safeStorage.encryptString(plain).toString('base64'),
+    open: (sealed: string) => {
+      try {
+        return safeStorage.decryptString(Buffer.from(sealed, 'base64'));
+      } catch {
+        return '';
+      }
+    },
+  };
+  // without --config the run uses the same shows as the window does
+  const hasConfig = args.some((a) => a === '--config' || a.startsWith('--config=')) || Boolean(process.env.G_PRODUCER_CONFIG);
+  await commandLine(hasConfig ? args : [...args, '--config', defaultConfigPath()], { sealer });
+  app.exit(Number(process.exitCode ?? 0));
+}
+
+const cliArgs = headlessArgs(process.argv);
+if (cliArgs) {
+  void headless(cliArgs).catch((error: Error) => {
+    process.stderr.write(`error INTERNAL: ${error.message}\n`);
+    app.exit(1);
+  });
+} else if (!process.env.G_PRODUCER_ALLOW_SECOND && !app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {

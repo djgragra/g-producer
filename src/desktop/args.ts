@@ -15,3 +15,14 @@ export function configFromArgs(argv: readonly string[], cwd: string): string | n
   }
   return null;
 }
+
+const HEADLESS = new Set(['run', 'list', 'validate']);
+
+/**
+ * The installed app also answers the command line a downloader calls (`G-Producer.exe run --recipe x --input voice=a.wav`):
+ * the arguments from the command on, or null to open the app as usual.
+ */
+export function headlessArgs(argv: readonly string[]): string[] | null {
+  const at = argv.findIndex((arg, i) => i > 0 && HEADLESS.has(arg));
+  return at === -1 ? null : argv.slice(at);
+}

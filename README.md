@@ -95,7 +95,7 @@ All optional; with none of them a show behaves as the original tool did. In the 
 
 `g-producer serve --config config.json` starts a small server on this computer (127.0.0.1, port 4710, or
 `--port`) and the page shows your shows: add, edit, reorder elements, see the **timeline** of what will happen,
-**Test** (makes a file you can listen to in the page), **Generate**, **Copy CMD** and **Save**. Each element has a
+**Test** (makes a file you can listen to in the page), **Generate**, **Copy downloader command** and **Save**. Each element has a
 **waveform** with draggable CUT IN, MIX and CUT OUT, and a button that suggests them from the silence. English, Italiano,
 Español; dark, light or follow the system. Nothing is sent anywhere. By default only this computer can open it. **Settings → General → Network access** (off, with a
 password) lets other computers of your local network open the same page in their browser: the sound of *Test* plays on the

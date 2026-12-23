@@ -2,6 +2,7 @@
 // Linux without a display (run it with `xvfb-run -a`).
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -158,4 +159,18 @@ test('desktop: the page can write to the clipboard (Copy CMD, copy address, supp
   const failed = await page.evaluate(() => navigator.clipboard.writeText('copied by the page').then(() => '', (e: Error) => e.message));
   assert.equal(failed, '', 'the write is allowed');
   assert.equal(await app.evaluate(({ clipboard }: any) => clipboard.readText()), 'copied by the page');
+});
+
+test('desktop: the installed app also runs a show for a downloader, with no window, while the app is open', { skip }, async () => {
+  const fx2 = makeFixture();
+  const out = fx2.newOut();
+  const env: Record<string, string | undefined> = { ...process.env, G_PRODUCER_USER_DATA: userData };
+  delete env.G_PRODUCER_CONFIG;
+  const run = (args: string[]) => spawnSync(electronPath, [...(process.platform === 'linux' ? ['--no-sandbox'] : []), root, ...args], { env, encoding: 'utf8', timeout: 90_000 });
+  const ok = run(['run', '--config', fx2.config, '--recipe', 'demo-news', '--input', `vox=${join(fx2.samples, 'vox2.wav')}`, '--out-dir', out]);
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(readdirSync(out).filter((name) => name.endsWith('.wav')).length, 1, 'the file was made');
+  const unknown = run(['run', '--config', fx2.config, '--recipe', 'no-such-show']);
+  assert.notEqual(unknown.status, 0);
+  assert.match(unknown.stderr, /RECIPE_NOT_FOUND/);
 });

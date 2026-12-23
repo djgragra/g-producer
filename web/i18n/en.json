@@ -110,7 +110,7 @@
  "run.outDir": "Output folder (optional)",
  "run.test": "Test",
  "run.generate": "Generate",
- "run.copy": "Copy CMD",
+ "run.copy": "Copy downloader command",
  "run.save": "Save",
  "run.testHint": "Test makes a file you can listen to here; it is not saved in the output folder.",
  "run.working": "Working…",
@@ -579,5 +579,8 @@
  "net.problem.listen-failed": "the port could not be opened",
  "net.copy": "Copy",
  "net.copied": "Copied.",
- "net.shortcut": "Save shortcut"
+ "net.shortcut": "Save shortcut",
+ "run.commandNote": "Paste it where your downloader runs a command after a download: {filepath} is replaced with the new file.",
+ "run.commandNoSlot": "No element of this show is a file that changes (all are fixed files or IDs), so the command takes no file.",
+ "run.saveFirst": "Save the show first: the command runs what is saved."
 }
