@@ -1,6 +1,7 @@
 // Settings: General, Updates, Backup, Help & About (the same tabs, in the same order, as the other OnAir Garage apps).
 // Updates and the options of the computer exist only in the desktop app, which gives the page `window.gp`; in a plain browser
 // the page shows General, Backup and Help & About only.
+import { copyText } from './clipboard.js';
 import { categoryColor, listCategories } from './categories.js';
 
 const TABS = ['general', 'alerts', 'categories', 'updates', 'backup', 'help'];
@@ -367,12 +368,7 @@ export function createSettings(ctx) {
       class: 'net-copy',
       text: t('net.copy'),
       onclick: async () => {
-        try {
-          await navigator.clipboard.writeText(url);
-          done.textContent = t('net.copied');
-        } catch {
-          done.textContent = '';
-        }
+        done.textContent = (await copyText(url)) ? t('net.copied') : '';
       },
     });
     const save = h('button', {
@@ -762,10 +758,9 @@ export function createSettings(ctx) {
     $('settings-close').onclick = () => $('settings').close();
     $('help-copy').onclick = async () => {
       try {
-        await navigator.clipboard.writeText(gp ? await gp.supportInfo() : clientSupportInfo());
-        toast(t('help.copiedSupport'));
+        if (await copyText(gp ? await gp.supportInfo() : clientSupportInfo())) toast(t('help.copiedSupport'));
       } catch {
-        /* nothing to do */
+        /* the support info could not be read */
       }
     };
     $('help-logs').onclick = () => gp?.openLogs();

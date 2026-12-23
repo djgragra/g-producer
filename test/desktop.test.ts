@@ -148,3 +148,14 @@ test('desktop: a shortcut can name the configuration, relative to its own folder
     await second.close().catch(() => undefined);
   }
 });
+
+test('desktop: the page can write to the clipboard (Copy CMD, copy address, support info)', { skip }, async () => {
+  await app.evaluate(({ BrowserWindow, clipboard }: any) => {
+    BrowserWindow.getAllWindows()[0].show();
+    BrowserWindow.getAllWindows()[0].focus();
+    clipboard.clear();
+  });
+  const failed = await page.evaluate(() => navigator.clipboard.writeText('copied by the page').then(() => '', (e: Error) => e.message));
+  assert.equal(failed, '', 'the write is allowed');
+  assert.equal(await app.evaluate(({ clipboard }: any) => clipboard.readText()), 'copied by the page');
+});

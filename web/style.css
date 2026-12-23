@@ -327,3 +327,4 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 #dash-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .el-title { display: block; font-size: 1.1rem; margin-bottom: 4px; }
 .tl-head .tl-total { margin: 0; font-size: 1.1rem; }
+.copy-helper { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }

@@ -453,7 +453,8 @@ async function boot(): Promise<void> {
 
   controller = buildController();
   registerIpc();
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, done) => done(false));
+  // the page asks for nothing but to write to the clipboard (Copy CMD, copy an address, support info)
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(permission === 'clipboard-sanitized-write'));
   buildTray();
   applyStartAtLogin();
   applyKeepAwake();

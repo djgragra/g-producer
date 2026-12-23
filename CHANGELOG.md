@@ -5,6 +5,7 @@
 - **Open G-Producer from another computer of the network** (optional, off by default): *Settings → General → Network access*. You choose a port and a password (at least 8 characters, kept only as a hash); the other computer opens the address shown there in its browser and logs in. The sound of *Test* plays on the computer you are using, which a remote-desktop session often does not carry. Local network only: the page does not encrypt the password. The settings can only be changed from the computer where G-Producer runs. Each address has a *Copy* button and a *Save shortcut* button, which saves a `G-Producer.url` file to put on the other computer's desktop (a double click opens the page).
 - **A shortcut can open the app on a file of shows**: `G-Producer.exe /config=config.json` (also `--config=…`), with the folder of the file as *Start in*. If the file is missing the app says so and does not start.
 - **New show, step 3**: with Zenon Media set up, the output is a *Zenon Media ID* first and a file second (the ID output existed only on the show's page). The word "null" that appeared in the guided window when the voice was an ID is gone.
+- **Copy CMD, Copy support info and Copy (address) work**: the desktop app refused every permission to its page, writing to the clipboard included, so nothing was copied.
 
 ## 26.12.5 — 2026-12-22
 

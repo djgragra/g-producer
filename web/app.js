@@ -2,6 +2,7 @@
 import { formatClock, parseTimeInput } from './time.js';
 import { createSettings } from './settings.js';
 import { createWizard } from './wizard.js';
+import { copyText } from './clipboard.js';
 import { categoryColor, categoryOf, groupByCategory, listCategories } from './categories.js';
 
 const TYPES = ['opening-bed', 'vox', 'element', 'bed', 'free'];
@@ -2097,12 +2098,8 @@ async function copyCommand() {
   if (!p?.commands) return showResult({ failed: p?.error ?? { code: 'INTERNAL', message: '', params: {} } });
   const platformDefault = /^win/i.test(state.info?.platform ?? '') ? 'cmd' : 'posix';
   showResult({ command: { commands: p.commands, default: platformDefault } });
-  try {
-    await navigator.clipboard.writeText(p.commands[platformDefault]);
-    toast(t('run.copied'));
-  } catch {
-    /* clipboard can be refused: the command is on the page to select */
-  }
+  // when nothing can be copied the command is on the page to select
+  if (await copyText(p.commands[platformDefault])) toast(t('run.copied'));
 }
 
 // ---- file browser ----------------------------------------------------------------------------------------
