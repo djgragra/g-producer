@@ -174,6 +174,9 @@ test('switched on: only the login page without a session, wrong passwords refuse
   assert.equal(view.remote, true);
 
   // from the other computer the access can be neither changed nor switched off
+  for (const [method, path] of [['PUT', '/api/ffmpeg'], ['POST', '/api/ffmpeg/test'], ['DELETE', '/api/ffmpeg']] as const) {
+    assert.equal((await remote(port, method, path, { cookie, json: { path: '/bin/true' } })).status, 403, `${method} ${path} must stay local`);
+  }
   const change = await remote(port, 'PUT', '/api/network', { cookie, json: { enabled: false } });
   assert.equal(change.status, 403);
   // a change from a foreign page is refused even with the cookie

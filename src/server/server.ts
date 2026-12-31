@@ -550,6 +550,11 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       return streamAudio(req, res, file, AUDIO_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
     }
 
+    // the ffmpeg path is a program that G-Producer runs: a remote page must not be able to choose it
+    if (remoteRequests.has(req) && ['PUT /api/ffmpeg', 'POST /api/ffmpeg/test', 'DELETE /api/ffmpeg'].includes(route)) {
+      return sendJson(res, 403, { error: { code: 'JOB_INVALID', message: 'ffmpeg can only be set on the computer where G-Producer runs', params: {} } });
+    }
+
     if (route === 'PUT /api/ffmpeg' || route === 'POST /api/ffmpeg/test') {
       const body = await readBody(req);
       let path = isObject(body) && typeof body.path === 'string' ? body.path.trim() : '';
