@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>G-Producer</title>
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/login.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <img src="/assets/icon.png" alt="" width="48" height="48">
+    <h1>G-Producer</h1>
+    <p id="login-help" class="note"></p>
+    <form id="login-form">
+      <label class="field" for="login-password"><span id="login-label"></span>
+        <input type="password" id="login-password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" id="login-submit" class="primary"></button>
+    </form>
+    <p id="login-error" class="al-result bad" role="alert"></p>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>

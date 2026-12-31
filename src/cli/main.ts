@@ -17,6 +17,7 @@ import { AlertService } from '../app/alerts.ts';
 import { realDeps } from '../app/notify.ts';
 import { NotificationStore } from '../app/notify-settings.ts';
 import { startServer } from '../server/server.ts';
+import type { Sealer } from '../app/secrets.ts';
 import { APP_MESSAGES, appLanguage, defaultConfigPath, ensureConfig, fill, openInBrowser } from './app-mode.ts';
 import { CONTRACT_VERSIONS, VERSION } from '../version.ts';
 
@@ -133,7 +134,8 @@ async function emit(parsed: Parsed, outcome: Awaited<ReturnType<typeof runReques
   return outcome.exitCode;
 }
 
-export async function main(argv: string[]): Promise<void> {
+/** `sealer`: given by the desktop app, so that a headless run reads the passwords sealed there (Zenon Media database). */
+export async function main(argv: string[], options: { sealer?: Sealer } = {}): Promise<void> {
   // A reader that closes the pipe early (`| head`) is not an error of ours.
   for (const stream of [process.stdout, process.stderr]) {
     stream.on('error', (error: NodeJS.ErrnoException) => {
@@ -145,7 +147,7 @@ export async function main(argv: string[]): Promise<void> {
     process.on(signal, () => stop.abort());
   }
   try {
-    process.exitCode = await dispatch(argv, stop.signal);
+    process.exitCode = await dispatch(argv, stop.signal, options.sealer ?? null);
   } catch (error) {
     const failure = error instanceof ProducerError ? error : new ProducerError('INTERNAL', `Unexpected error: ${(error as Error).stack ?? String(error)}`);
     process.stderr.write(`error ${failure.code}: ${failure.message}\n`);
@@ -153,7 +155,7 @@ export async function main(argv: string[]): Promise<void> {
   }
 }
 
-async function dispatch(argv: string[], signal: AbortSignal): Promise<number> {
+async function dispatch(argv: string[], signal: AbortSignal, sealer: Sealer | null): Promise<number> {
   const parsed = parseArgs(argv);
   const log = makeLogger(parsed);
 
@@ -180,7 +182,7 @@ async function dispatch(argv: string[], signal: AbortSignal): Promise<number> {
     case 'run':
     case 'test':
     case 'print-cmd':
-      return runLike(parsed, log, signal, configPath);
+      return runLike(parsed, log, signal, configPath, sealer);
 
     case 'validate': {
       const jobFile = one(parsed, 'job');
@@ -257,9 +259,9 @@ async function readJson(path: string): Promise<unknown> {
   }
 }
 
-async function runLike(parsed: Parsed, log: (m: string) => void, signal: AbortSignal, configPath: () => string): Promise<number> {
+async function runLike(parsed: Parsed, log: (m: string) => void, signal: AbortSignal, configPath: () => string, sealer: Sealer | null): Promise<number> {
   const command = parsed.command as 'run' | 'test' | 'print-cmd';
-  const deps = createDeps(log, { zenonDb: () => new ZenonDbStore(configPath()).lookup() });
+  const deps = createDeps(log, { zenonDb: () => new ZenonDbStore(configPath(), sealer).lookup() });
   const jobFile = one(parsed, 'job');
   let request: RunRequest;
 

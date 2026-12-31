@@ -37,7 +37,7 @@ export function createWizard(ctx) {
 
   // a part: its type, where its audio comes from ('file' or 'zenon'), the file, the typed Zenon ID and what the server found for it
   const part = (type) => ({ type, src: zenon.root() && type !== 'vox' ? 'zenon' : 'file', file: '', id: '', zen: null }); // with Zenon Media set up, a jingle, bed or element starts as a Zenon Media ID (the voice is a file that changes at every run)
-  const fresh = () => ({ template: 'custom', name: '', rows: [], output: '', auto: true, busy: false, error: '' });
+  const fresh = () => ({ template: 'custom', name: '', rows: [], output: '', outputId: '', outputTo: zenon.root() ? 'zenon' : 'file', auto: true, busy: false, error: '' });
   const rows = () => data.rows;
   const isZenon = (row) => row.src === 'zenon';
   const voiceRow = () => rows().find((row) => row.type === 'vox' && !isZenon(row)) ?? null;
@@ -214,7 +214,7 @@ export function createWizard(ctx) {
     });
     body.replaceChildren(
       h('p', { class: 'note', text: t('wiz.files.intro') }),
-      zenon.root() ? h('p', { class: 'note', text: t('wiz.files.zenonHint') }) : null,
+      ...(zenon.root() ? [h('p', { class: 'note', text: t('wiz.files.zenonHint') })] : []),
       rows().length === 0 ? h('p', { class: 'note empty', id: 'wiz-empty', text: t('wiz.empty') }) : null,
       ...list,
       zone,
@@ -259,7 +259,37 @@ export function createWizard(ctx) {
     return h('div', { class: 'wiz-row-main' }, nodes);
   }
 
-  function stepThree() {
+  /** The output as a Zenon Media ID: the item must already exist and be a WAV (its file is the one replaced). */
+  function zenonOutput() {
+    const status = h('small', { id: 'wiz-zout-status', class: 'note', role: 'status' });
+    let timer = 0;
+    const say = (key, values, warn) => {
+      status.textContent = t(key, values);
+      status.className = warn ? 'note warn' : 'note';
+    };
+    const look = async () => {
+      const id = data.outputId;
+      if (!id) return say('det.outputZenonHint');
+      const info = await zenon.lookup(id).catch(() => null);
+      if (data.outputId !== id) return undefined; // typed on meanwhile
+      if (!info || info.valid === false) return say('det.outputZenonBad', {}, true);
+      if (!info.exists) return say('det.outputZenonMissing', {}, true);
+      if (!/\.wav$/i.test(info.path)) return say('det.outputZenonFormat', { ext: info.path.split('.').pop().toUpperCase() }, true);
+      return say('det.outputZenonFound', { path: info.path });
+    };
+    const input = h('input', { type: 'text', id: 'wiz-output-id', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', maxlength: '10', value: data.outputId, placeholder: t('zenon.placeholder'), 'aria-label': t('zenon.id') });
+    input.oninput = () => {
+      input.value = input.value.replace(/[^0-9]/g, '');
+      data.outputId = input.value;
+      clearTimeout(timer);
+      timer = setTimeout(look, 400);
+    };
+    look();
+    return [input, status];
+  }
+
+  /** The output as a file: a folder and a name; it does not have to exist yet. */
+  function fileOutput() {
     const out = h('input', { type: 'text', id: 'wiz-output', value: data.output, spellcheck: 'false', placeholder: t('wiz.outputPlaceholder') });
     out.oninput = () => (data.output = out.value);
     const browse = h('button', { type: 'button', text: t('el.browse'), id: 'wiz-output-browse', onclick: async () => {
@@ -270,14 +300,25 @@ export function createWizard(ctx) {
         data.output = picked;
       }
     } });
+    return [h('div', { class: 'row nowrap' }, out, browse), h('small', { class: 'note', text: t('wiz.outputHint') })];
+  }
+
+  function stepThree() {
     const auto = h('input', { type: 'checkbox', id: 'wiz-auto', checked: data.auto });
     auto.onchange = () => (data.auto = auto.checked);
     const voice = voiceRow();
+    // with Zenon Media set up, the ID is the first choice and a file the second
+    const withZenon = Boolean(zenon.root());
+    const toZenon = withZenon && data.outputTo === 'zenon';
+    const choice = (value, label) => h('button', { type: 'button', class: `seg${data.outputTo === value ? ' on' : ''}`, 'aria-pressed': String(data.outputTo === value), id: `wiz-out-${value}`, text: label, onclick: () => {
+      data.outputTo = value;
+      render();
+    } });
     body.replaceChildren(
-      h('label', { class: 'field', for: 'wiz-output' }, h('span', { text: t('wiz.output') })),
-      h('div', { class: 'row nowrap' }, out, browse),
-      h('small', { class: 'note', text: t('wiz.outputHint') }),
-      voice ? h('label', { class: 'check switch wiz-auto', for: 'wiz-auto' }, auto, h('span', {}, h('strong', { text: t('wiz.auto') }), h('small', { text: t('wiz.autoHint', { file: baseName(voice.file) }) }))) : null,
+      h('label', { class: 'field', for: toZenon ? 'wiz-output-id' : 'wiz-output' }, h('span', { text: t('wiz.output') })),
+      ...(withZenon ? [h('div', { class: 'seg-row', role: 'group', 'aria-label': t('wiz.output') }, choice('zenon', t('el.srcZenon')), choice('file', t('el.srcFile')))] : []),
+      ...(toZenon ? zenonOutput() : fileOutput()),
+      ...(voice ? [h('label', { class: 'check switch wiz-auto', for: 'wiz-auto' }, auto, h('span', {}, h('strong', { text: t('wiz.auto') }), h('small', { text: t('wiz.autoHint', { file: baseName(voice.file) }) })))] : []),
       h('div', { class: 'wiz-summary' }, h('h3', { class: 'sub', text: t('wiz.summary') }), h('ul', {}, rows().map((row) => h('li', {}, h('span', { class: `chip t-${row.type}`, text: t(`type.${row.type}`).split(' (')[0] }), ` ${isZenon(row) ? `Zenon ${row.id}` : baseName(row.file)}`)))),
     );
   }
@@ -335,7 +376,9 @@ export function createWizard(ctx) {
       }
     }
     const recipe = { id: ctx.uniqueId(slugify(data.name)), name: data.name.trim(), elements };
-    if (data.output.trim()) recipe.output = { path: data.output.trim() };
+    if (zenon.root() && data.outputTo === 'zenon') {
+      if (data.outputId) recipe.output = { item: data.outputId };
+    } else if (data.output.trim()) recipe.output = { path: data.output.trim() };
     if (data.auto && voiceEntry) recipe.trigger = { watch: [voiceEntry], start: 'any' };
     return recipe;
   }

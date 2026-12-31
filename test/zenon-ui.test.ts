@@ -217,6 +217,15 @@ test('the page: New show with Zenon IDs (opening and closing by ID, voice as a f
   await page.click('#wiz-next');
   assert.equal(await page.isChecked('#wiz-auto'), true, 'the voice is a file, so it can start by itself');
   assert.match(await page.textContent('.wiz-summary'), /Zenon 42[\s\S]*vox\.wav[\s\S]*Zenon 7/);
+  // with Zenon Media set up the output is an ID first, a file second; nothing is written as "null"
+  assert.equal(await page.getAttribute('#wiz-out-zenon', 'aria-pressed'), 'true');
+  assert.equal(await page.locator('#wiz-output').count(), 0);
+  assert.doesNotMatch(await page.textContent('#wiz-body'), /null/);
+  await page.fill('#wiz-output-id', '999');
+  await page.waitForFunction(() => /no item with this ID/i.test(document.querySelector('#wiz-zout-status')?.textContent ?? ''));
+  await page.fill('#wiz-output-id', '7');
+  await page.waitForFunction(() => /Will replace/.test(document.querySelector('#wiz-zout-status')?.textContent ?? ''));
+  await page.click('#wiz-out-file');
   await page.fill('#wiz-output', join(fx.dir, 'by-ids-out.wav'));
   await page.click('#wiz-create');
   await page.waitForFunction(() => !document.querySelector('#wizard[open]') && !document.querySelector('.badge'));

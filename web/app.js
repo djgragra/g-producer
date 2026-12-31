@@ -2,6 +2,8 @@
 import { formatClock, parseTimeInput } from './time.js';
 import { createSettings } from './settings.js';
 import { createWizard } from './wizard.js';
+import { copyText } from './clipboard.js';
+import { runCommand } from './command.js';
 import { categoryColor, categoryOf, groupByCategory, listCategories } from './categories.js';
 
 const TYPES = ['opening-bed', 'vox', 'element', 'bed', 'free'];
@@ -81,6 +83,8 @@ async function api(method, path, body) {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await response.json().catch(() => ({}));
+  // opened from another computer and the session ended (or never began): back to the login page
+  if (response.status === 401 && data?.error?.code === 'AUTH_REQUIRED') location.href = '/login.html';
   if (!response.ok) {
     const error = new Error(data?.error?.message ?? `HTTP ${response.status}`);
     error.info = data?.error ?? { code: 'INTERNAL', message: error.message, params: {} };
@@ -2021,7 +2025,7 @@ function showResult({ failed, ok, title, audioUrl, command, startMs = 0 }) {
     const shell = h('select', { 'aria-label': t('run.shell') }, ['posix', 'cmd', 'powershell'].map((name) => h('option', { value: name, text: name, selected: name === command.default })));
     const text = h('pre', { class: 'cmd', text: command.commands[command.default] });
     shell.onchange = () => (text.textContent = command.commands[shell.value]);
-    box.append(h('p', { text: t('run.command') }), h('div', { class: 'row' }, h('span', { text: t('run.shell') }), shell), text);
+    box.append(h('p', { text: t('run.command') }), h('p', { class: 'note', text: command.note }), h('div', { class: 'row' }, h('span', { text: t('run.shell') }), shell), text);
   }
 }
 
@@ -2086,21 +2090,19 @@ async function run(mode, startMs = state.cursorMs ?? 0) {
   }
 }
 
-async function copyCommand() {
-  const slot = missingSlot();
-  if (slot) return showResult({ failed: { code: 'SLOT_MISSING', message: t('run.needFile', { slot }), params: { slot } } });
-  clearTimeout(state.timer);
-  await runPreview();
-  const p = state.preview;
-  if (!p?.commands) return showResult({ failed: p?.error ?? { code: 'INTERNAL', message: '', params: {} } });
-  const platformDefault = /^win/i.test(state.info?.platform ?? '') ? 'cmd' : 'posix';
-  showResult({ command: { commands: p.commands, default: platformDefault } });
-  try {
-    await navigator.clipboard.writeText(p.commands[platformDefault]);
-    toast(t('run.copied'));
-  } catch {
-    /* clipboard can be refused: the command is on the page to select */
-  }
+/** The line for a downloader: G-Producer's `run` on the saved show (not the ffmpeg call, whose times fit one voice only). */
+function copyCommand() {
+  // the line runs what is saved, so unsaved changes would not be in it
+  if (state.dirty) return showResult({ failed: { code: 'JOB_INVALID', message: t('run.saveFirst'), params: {} } });
+  const spec = toSpec();
+  const slots = spec.elements.map((element) => element.slot).filter(Boolean);
+  const parts = { program: state.info.cliCommand, config: state.info.configPath, recipe: spec.id, slots };
+  const commands = Object.fromEntries(['posix', 'cmd', 'powershell'].map((shell) => [shell, runCommand(parts, shell)]));
+  const platformDefault = /^win/i.test(state.info.platform ?? '') ? 'cmd' : 'posix';
+  showResult({ command: { commands, default: platformDefault, note: t(slots.length > 0 ? 'run.commandNote' : 'run.commandNoSlot') } });
+  // when nothing can be copied the command is on the page to select
+  copyText(commands[platformDefault]).then((done) => done && toast(t('run.copied')));
+  return undefined;
 }
 
 // ---- file browser ----------------------------------------------------------------------------------------

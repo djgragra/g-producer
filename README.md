@@ -2,7 +2,7 @@
 
 Assembles audio elements (an opening, a bed, a voice, a jingle) into **one WAV file** with overlap, for radio.
 Build a show once from the fixed elements; afterwards only the voice file changes. Runs from the command line
-(no window, no prompts), as a service or inside a container, and from a web interface on your own computer. Version 26.12.5.
+(no window, no prompts), as a service or inside a container, and from a web interface on your own computer. Version 26.12.6.
 
 - Site: <https://onairgarage.com/tools/g-producer/> (published by the site after the release) · Author: Graziano Melzi · OnAir Garage · License: MIT
 - Systems and what has been run: see [Systems](#systems-and-what-has-been-run)
@@ -93,12 +93,14 @@ All optional; with none of them a show behaves as the original tool did. In the 
 
 ## The web interface
 
-`g-producer serve --config config.json` starts a small server **on this computer only** (127.0.0.1, port 4710, or
+`g-producer serve --config config.json` starts a small server on this computer (127.0.0.1, port 4710, or
 `--port`) and the page shows your shows: add, edit, reorder elements, see the **timeline** of what will happen,
-**Test** (makes a file you can listen to in the page), **Generate**, **Copy CMD** and **Save**. Each element has a
+**Test** (makes a file you can listen to in the page), **Generate**, **Copy downloader command** and **Save**. Each element has a
 **waveform** with draggable CUT IN, MIX and CUT OUT, and a button that suggests them from the silence. English, Italiano,
-Español; dark, light or follow the system. Nothing is sent anywhere. It refuses any address but the local machine: for
-remote use put it behind a reverse proxy that authenticates (inside a container use the command line instead).
+Español; dark, light or follow the system. Nothing is sent anywhere. By default only this computer can open it. **Settings → General → Network access** (off, with a
+password) lets other computers of your local network open the same page in their browser: the sound of *Test* plays on the
+computer you are using. Local network only, no encryption: for the internet put it behind a reverse proxy with HTTPS (inside a
+container use the command line instead).
 
 ## Systems and what has been run
 

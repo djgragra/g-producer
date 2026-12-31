@@ -234,7 +234,7 @@ owner decision.
 | Driver | v1? | Notes |
 |---|---|---|
 | CLI | yes | job mode (`run --job job.json`, result file, exit codes) and simple mode (`run --config c.json --id 5807`); the entry point for being started by any other program. Contract: `CLI-CONTRACT.md` |
-| HTTP server + web UI | M2, built | binds to `127.0.0.1` only (any other address is refused; remote use goes through a reverse proxy that authenticates); checks the `Host` header, requires a custom header for every change and rejects foreign origins; strict CSP; no accounts. The API is internal to the page, not a promised interface (the CLI contract is) |
+| HTTP server + web UI | M2, built | binds to `127.0.0.1`; other computers of the network are let in only by the optional, password-protected second listener of D-089 (off by default; `--host` is still refused); checks the `Host` header, requires a custom header for every change and rejects foreign origins; strict CSP; no accounts. The API is internal to the page, not a promised interface (the CLI contract is) |
 | Watcher | built | `g-producer watch` (headless) and, by default, inside `serve` / `app`. Polls the files named in a recipe's `trigger`, waits until each has stopped changing, counts the updated ones and runs the recipe through the same run service; state is in memory (files already there at launch start nothing); the recipes file is read again when it changes. | a dropped trigger file starts a production |
 
 All drivers return the same `RunResult` / `RunError` JSON.
