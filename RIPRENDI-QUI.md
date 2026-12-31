@@ -3,7 +3,8 @@
 File di stato e passaggio di consegne. **Si aggiorna alla fine di ogni sessione** (lavori da più dispositivi).
 Scritto in italiano per Graziano; i documenti tecnici in `docs/` sono in inglese.
 
-- Ultimo aggiornamento: **2026-12-22** (chat cloud 9: **accesso da altri computer della rete**, D-089, nella stessa PR; non ancora pubblicato)
+- Ultimo aggiornamento: **2026-12-31**: **26.12.6 pubblicata** (accesso da altri PC della rete locale, D-089; il percorso di ffmpeg si cambia solo in locale). Da provare a mano con un secondo PC su una rete vera e l'installer su Windows.
+- Prima: **2026-12-22** (chat cloud 9: **accesso da altri computer della rete**, D-089, nella stessa PR; non ancora pubblicato)
 - Lo stesso giorno, altra chat: **2026-12-22** (casella «Non mostrare più questo messaggio» nel messaggio della tray e interruttore in Impostazioni → Generale: fatta, **non pubblicata**, in PR in attesa di «pubblica»; da provare su Windows il dialogo e l'interruttore)
 - Prima: **2026-12-21** (26.12.3: installer e app desktop nella release (26.12.2: uscita con ID Zenon Media, scheda Alerts, manuale e «Controlla aggiornamenti» in Help & About)
 - Prima: **2026-12-20** (sessione 8: punti e nome di Zenon Media dal database, D-087)
