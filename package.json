@@ -25,7 +25,7 @@
     "dist": "node scripts/build-desktop.mjs && electron-builder"
   },
   "devDependencies": {
-    "@types/node": "^22.20.0",
+    "@types/node": "^26.6.12",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
